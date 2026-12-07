@@ -11,14 +11,6 @@ export function validateProgress(raw,now=Date.now()){
  if(raw.checks[2]&&c.valued===0||raw.checks[3]&&c.buy===0||raw.checks[4]&&c.delivery===0||raw.focus==='complete'&&!raw.checks.every(Boolean))throw Error('INVALID_PROOF');
  return {counts:c,checks:raw.checks,focus:focusLabels[raw.focus],stamp,stale:now-stamp>8*86400000};
 }
-export function requestUrl(input){
- const ticker=String(input).trim().toUpperCase();
- if(!/^[0-9][0-9A-Z][0-9][0-9A-Z]$/.test(ticker))throw Error('INVALID_TICKER');
- const url=new URL('https://github.com/ogasawaratouei1998-lgtm/shun-x-lite/issues/new');
- url.searchParams.set('title','[SHUNX-TICKER] '+ticker);
- url.searchParams.set('body','SHUNX_TICKER_REQUEST_V1\n ticker: '+ticker+'\n');
- return url.href;
-}
 export function mount(doc,win,fetcher=fetch){
  const $=id=>doc.getElementById(id);
  const status=$('progress-status'),list=$('live-progress'),checklist=$('completion-checklist'),meter=$('completion-meter'),summary=$('completion-summary'),current=$('improvement-current'),refresh=$('progress-refresh');
@@ -45,7 +37,6 @@ export function mount(doc,win,fetcher=fetch){
   catch{paint(last,true);}finally{busy=false;refresh.disabled=false;}
  }
  refresh.addEventListener('click',load);doc.addEventListener('visibilitychange',()=>{if(!doc.hidden)load();});win.setInterval(()=>{if(!doc.hidden)load();},300000);load();
- const ticker=$('ticker-request'),submit=$('ticker-submit'),message=$('ticker-status');
- submit.addEventListener('click',()=>{try{const url=requestUrl(ticker.value);message.textContent='GitHubの非公開依頼画面を開きます。作成を確定するまでは未受付です。';win.open(url,'_blank','noopener,noreferrer');}catch{message.textContent='有効な4桁の日本株証券コードを入力してください。';}});
+
 }
 if(typeof document!=='undefined')mount(document,window);

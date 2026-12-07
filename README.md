@@ -14,3 +14,5 @@ V21: blue/teal light dashboard, opt-in explicitly fictional graph preview, unkno
 V22: direct link to the private current research aggregate report. In-app private metrics remain unconnected; GitHub authentication remains required. No public financial data, access tokens or registration changes.
 
 V23: three primary functions only: verified operational progress counts, a private ticker-request draft, and six evidence-based readiness checks with a fixed improvement label. public-progress.json contains non-sensitive aggregate counts only; update from verified completed runs, never individual stock or secret values. The ticker request requires owner GitHub submission; the app is not a live private analysis reader.
+
+V24: three primary screens (progress, improvement notices/manual review, settings). Retires the legacy manual ticker request and fictional demo from the public UI. Keeps existing PIN, notification registration/diagnostics, approved aggregate schema and notification deep links; no changes to sender, credentials or public data fields. Existing update and deployment checks use the new version. No claim of physical device delivery.
