@@ -155,7 +155,7 @@ main{padding-left:14px;padding-right:14px}.topbar{border-color:#d9e5ef}.brand-ic
 /* V23 primary three functions, light blue / turquoise. */
 .stage-meter-list{display:grid;gap:12px;margin:14px 0}.stage-meter-label{display:flex;justify-content:space-between;gap:12px;color:#234765;font-size:13px}.stage-meter-label b{font-variant-numeric:tabular-nums}.stage-meter{width:100%;height:17px;accent-color:#0b73b5}.stage-meter::-webkit-meter-bar{background:#e4edf5;border:0;border-radius:9px}.stage-meter::-webkit-meter-optimum-value{background:linear-gradient(90deg,#009d9a,#1766bd);border-radius:9px}.function-card{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;gap:8px;background:linear-gradient(125deg,#007f96,#1263ba);color:white;border:0;border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 8px 20px #1263ba22}.function-card .eyebrow{color:#e4f5ff}.function-card strong{font-size:21px}.function-card>span:last-child{font-size:12px}.completion-checklist{margin:12px 0}.completion-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #e0eaf3;font-size:12px}.completion-row b{flex:none}.completion-row .verified{color:#087c65}.completion-row .pending{color:#526b83}#completion-meter{width:100%;height:16px;accent-color:#087db0}#completion-summary{font-size:20px;font-weight:700;color:#173652;margin:6px 0}.improvement-card{background:#eaf5fc;border-radius:12px;padding:12px;margin:12px 0}.improvement-card h3{margin:0 0 5px}.improvement-card p{margin:0;color:#234765}.diagnostic-disclosure>summary{padding:14px;color:#45667f;font-size:13px;cursor:pointer}#ticker-submit{width:100%}#progress-status{font-size:12px;margin:8px 0}.graph-dashboard h2{margin:5px 0 8px}
 
-/* V24: three primary screens, readable on narrow iPhones and at larger text sizes. */
+/* V25: three primary screens, readable on narrow iPhones and at larger text sizes. */
 .bottom-nav button{max-width:210px;min-height:58px;gap:5px;font-size:.875rem}
 .bottom-nav button span{white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.35}
 .bottom-nav button svg{width:23px;height:23px;flex:none}
@@ -170,3 +170,10 @@ main{padding-left:14px;padding-right:14px}.topbar{border-color:#d9e5ef}.brand-ic
 #progress-status{font-size:.85rem;line-height:1.5;overflow-wrap:anywhere}
 #home .data-note{font-size:.85rem;line-height:1.65}
 @media(max-width:350px){.bottom-nav button{font-size:.8rem}.graph-heading h2{font-size:1rem}}
+
+/* V25: freshness and fallback are distinct without relying on colour alone. */
+#progress-status{padding:10px 12px;border-radius:10px;background:#e8f3fb;color:#173652;font-weight:600;border:1px solid #c7dceb}
+#progress-status[data-state=stale],#progress-status[data-state=fallback],#progress-status[data-state=unavailable]{background:#fff5e6;color:#754505;border-color:#e8c98c}
+#progress-freshness{margin:6px 0 14px}
+#progress-refresh{min-height:44px}
+.stage-meter-label b{white-space:nowrap}
