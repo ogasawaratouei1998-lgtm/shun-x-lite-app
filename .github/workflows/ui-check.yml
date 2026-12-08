@@ -50,7 +50,7 @@ jobs:
           set -eu
           base='https://ogasawaratouei1998-lgtm.github.io/shun-x-lite-app'
           for n in $(seq 1 18); do
-            if curl -fsSL --retry 1 "$base/index.html" | grep -q 'enrollment.js?v=24'; then break; fi
+            if curl -fsSL --retry 1 "$base/index.html" | grep -q 'enrollment.js?v=25'; then break; fi
             if [ "$n" = 18 ]; then echo 'PAGES_UPDATE_MISSING'; exit 1; fi
             sleep 5
           done
@@ -59,10 +59,10 @@ jobs:
           curl -fsSL --retry 2 "$base/index.html" | grep -q 'id="update-status"'
           curl -fsSL --retry 2 "$base/index.html" | grep -q 'id="live-progress"'
           curl -fsSL --retry 2 "$base/style.css" | grep -q 'color-scheme:light'
-          curl -fsSL --retry 2 "$base/version.json" | grep -q '"version": 24'
-          curl -fsSL --retry 2 "$base/index.html" | grep -q 'アプリ版：v24'
+          curl -fsSL --retry 2 "$base/version.json" | grep -q '"version": 25'
+          curl -fsSL --retry 2 "$base/index.html" | grep -q 'アプリ版：v25'
           curl -fsSL --retry 2 "$base/icon.svg" | grep -q 'linearGradient'
-          curl -fsSL --retry 2 "$base/sw.js" | grep -q 'shunx-pages-preview-v24'
+          curl -fsSL --retry 2 "$base/sw.js" | grep -q 'shunx-pages-preview-v25'
           curl -fsSL --retry 2 "$base/boot.js" | grep -q 'shunxEnrollmentBooted'
           curl -fsSL --retry 2 "$base/index.html" | grep -q 'id="screen-pin"'
           curl -fsSL --retry 2 "$base/local-pin.js" | grep -q 'PBKDF2'
@@ -71,4 +71,4 @@ jobs:
           curl -fsSL --retry 2 "$base/index.html" | grep -q 'id="push-repair"'
           curl -fsSL --retry 2 "$base/sw.js" | grep -q 'web_push===8030'
           curl -fsSI --retry 2 "$base/browser-registration.js" | tr -d '\r' | grep -Ei '^content-type: *(text/javascript|application/javascript|application/x-javascript)' >/dev/null
-          echo 'DEPLOYED_PWA_V24_VERIFIED: source loaded; no backend registration attempted'
+          echo 'DEPLOYED_PWA_V25_VERIFIED: source loaded; no backend registration attempted'

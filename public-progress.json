@@ -8,13 +8,13 @@
     false
   ],
   "counts": {
-    "annual": 27,
+    "annual": 34,
     "buy": 0,
     "delivery": 0,
-    "research": 30,
+    "research": 36,
     "valued": 0
   },
   "focus": "eps_fcff",
-  "observed_at": "2026-12-07T10:52:31.236Z",
+  "observed_at": "2026-12-08T10:04:11.216Z",
   "schema": 1
 }
