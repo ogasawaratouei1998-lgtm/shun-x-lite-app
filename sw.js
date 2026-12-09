@@ -1,5 +1,5 @@
 // Public SHUN-X Lite PWA: only a generic material-alert banner, never confidential research.
-const CACHE='shunx-pages-preview-v27';
+const CACHE='shunx-pages-preview-v28';
 const SHELL=['./','./index.html','./style.css?v=27','./app.js?v=27','./boot.js?v=27','./local-pin.js?v=27','./model.js?v=27','./progress.mjs?v=27','./enrollment.js?v=27','./browser-registration.js?v=27','./manifest.webmanifest','./icon.svg','./icon-180.png','./icon-180.png?v=27'];
 const APP_HOME='https://ogasawaratouei1998-lgtm.github.io/shun-x-lite-app/';
 const MATERIAL_TAG='shunx-material-alert-v1';
@@ -24,12 +24,18 @@ self.addEventListener('fetch',event=>{
  }));
 });
 
+// Keep notification display independent of optional badge support/failure.
+// A fixed 1 means attention needed, not an exact unread-notification count.
+async function showWithBadge(title,options){
+ await self.registration.showNotification(title,options);
+ try{if(typeof self.navigator?.setAppBadge==='function')await self.navigator.setAppBadge(1);}catch{}
+}
 self.addEventListener('push',event=>{
  let p;try{p=event.data?.json();}catch{return;}
  const n=p?.notification;
  if(p?.web_push===8030&&n?.title==='SHUN-X Lite'&&n?.navigate===APP_HOME&&n?.silent===false){
   if(n.tag===APPROVAL_TAG){
-   event.waitUntil(self.registration.showNotification('SHUN-X Lite',{
+   event.waitUntil(showWithBadge('SHUN-X Lite',{
     body:'確認が必要な改善案があります。アプリで内容をご確認ください。',
     tag:APPROVAL_TAG,renotify:false,data:{path:'./#approvals',kind:'IMPROVEMENT_APPROVAL_REQUIRED'}
    }));
@@ -37,7 +43,7 @@ self.addEventListener('push',event=>{
   }
   if(n.tag===VALUED_TAG){
    // A completion notice is not BUY and never contains confidential values.
-   event.waitUntil(self.registration.showNotification('SHUN-X Lite',{
+   event.waitUntil(showWithBadge('SHUN-X Lite',{
     body:'正式企業価値評価が登録されました。購入推奨ではありません。評価内容の確認には認証済みの分析画面が必要です。',
     tag:VALUED_TAG,renotify:false,data:{path:'./',kind:'FORMAL_VALUED_REGISTERED'}
    }));
@@ -45,7 +51,7 @@ self.addEventListener('push',event=>{
   }
   if(n.tag===MATERIAL_TAG){
    // Do NOT render push-supplied text, ticker or valuations on an unlocked screen.
-   event.waitUntil(self.registration.showNotification('SHUN-X Lite',{
+   event.waitUntil(showWithBadge('SHUN-X Lite',{
     body:'重要な分析結果が更新されました。内容の確認には認証済みの分析画面が必要です。',
     tag:MATERIAL_TAG,renotify:false,
     data:{path:'./#alerts',kind:'MATERIAL_UPDATE'}
@@ -54,7 +60,7 @@ self.addEventListener('push',event=>{
   }
   if(TEST_TAGS.has(n.tag)){
    const third=n.tag==='shunx-remote-connectivity-v3';
-   event.waitUntil(self.registration.showNotification('SHUN-X Lite',{
+   event.waitUntil(showWithBadge('SHUN-X Lite',{
     body:third?'購読復旧後の遠隔通知表示確認です。投資判断ではありません。':'遠隔通知の表示確認テストです。投資判断ではありません。',
     tag:third?'shunx-remote-connectivity-v3':'shunx-remote-connectivity-v2',
     data:{path:'./',kind:'CONNECTIVITY_TEST'}
@@ -65,7 +71,7 @@ self.addEventListener('push',event=>{
   return;
  }
  if(!p||p.schema!==1||p.kind!=='REMOTE_CONNECTIVITY_TEST')return;
- event.waitUntil(self.registration.showNotification('SHUN-X Lite',{
+ event.waitUntil(showWithBadge('SHUN-X Lite',{
   body:'遠隔接続テスト通知です。投資判断ではありません。',
   tag:'remote-connectivity-test',data:{path:'./',kind:'CONNECTIVITY_TEST'}
  }));
