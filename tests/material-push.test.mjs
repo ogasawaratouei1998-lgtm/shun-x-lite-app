@@ -139,3 +139,23 @@ test('app exposes alert-route handler but no public valuation API',()=>{
 
 test('approval notice uses distinct fixed text and only opens approval route',async()=>{const f=fixture();await f.push(material({tag:'shunx-improvement-approval-v1',body:'secret proposal'}));assert.equal(f.shown.length,1);assert.equal(f.shown[0].options.data.kind,'IMPROVEMENT_APPROVAL_REQUIRED');assert.doesNotMatch(f.shown[0].options.body,/secret proposal/);await f.click({tag:'shunx-improvement-approval-v1'});assert.deepEqual(f.navigations,[ROOT+'#approvals']);});
 test('approval click navigation fallback never executes approval',async()=>{const f=fixture({canNavigate:false});await f.click({tag:'shunx-improvement-approval-v1'});assert.equal(f.messages[0].type,'SHUNX_OPEN_APPROVALS');});
+
+test('formal VALUED receiver uses fixed generic text, never BUY or approval, and opens home',async()=>{
+ const f=fixture();
+ await f.push(material({tag:'shunx-formal-valued-v1',body:'9434 BUY ¥199 secret'}));
+ assert.equal(f.shown.length,1);
+ assert.equal(f.shown[0].options.tag,'shunx-formal-valued-v1');
+ assert.equal(f.shown[0].options.data.kind,'FORMAL_VALUED_REGISTERED');
+ assert.match(f.shown[0].options.body,/正式企業価値評価.*購入推奨ではありません/);
+ assert.doesNotMatch(f.shown[0].options.body,/9434|BUY|199|secret/);
+ await f.click({tag:'shunx-formal-valued-v1',data:{path:'https://evil.invalid'}});
+ assert.deepEqual(f.navigations,[ROOT]);assert.equal(f.focuses(),1);
+ assert.deepEqual(f.messages,[]);
+ const cold=fixture({hasClient:false});
+ await cold.click({tag:'shunx-formal-valued-v1'});assert.deepEqual(cold.windows,[ROOT]);
+ const blocked=fixture({canNavigate:false});
+ await blocked.click({tag:'shunx-formal-valued-v1'});assert.equal(blocked.focuses(),1);assert.deepEqual(blocked.messages,[]);
+ const invalid=fixture();
+ await invalid.push(material({tag:'shunx-formal-valued-v1',navigate:'https://evil.invalid/'}));
+ assert.equal(invalid.shown.length,0);
+});

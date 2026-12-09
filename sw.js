@@ -3,6 +3,7 @@ const CACHE='shunx-pages-preview-v26';
 const SHELL=['./','./index.html','./style.css?v=26','./app.js?v=26','./boot.js?v=26','./local-pin.js?v=26','./model.js?v=26','./progress.mjs?v=26','./enrollment.js?v=26','./browser-registration.js?v=26','./manifest.webmanifest','./icon.svg','./icon-180.png','./icon-180.png?v=26'];
 const APP_HOME='https://ogasawaratouei1998-lgtm.github.io/shun-x-lite-app/';
 const MATERIAL_TAG='shunx-material-alert-v1';
+const VALUED_TAG='shunx-formal-valued-v1';
 const APPROVAL_TAG='shunx-improvement-approval-v1';
 const TEST_TAGS=new Set(['shunx-remote-connectivity-v2','shunx-remote-connectivity-v3']);
 
@@ -31,6 +32,14 @@ self.addEventListener('push',event=>{
    event.waitUntil(self.registration.showNotification('SHUN-X Lite',{
     body:'確認が必要な改善案があります。アプリで内容をご確認ください。',
     tag:APPROVAL_TAG,renotify:false,data:{path:'./#approvals',kind:'IMPROVEMENT_APPROVAL_REQUIRED'}
+   }));
+   return;
+  }
+  if(n.tag===VALUED_TAG){
+   // A completion notice is not BUY and never contains confidential values.
+   event.waitUntil(self.registration.showNotification('SHUN-X Lite',{
+    body:'正式企業価値評価が登録されました。購入推奨ではありません。評価内容の確認には認証済みの分析画面が必要です。',
+    tag:VALUED_TAG,renotify:false,data:{path:'./',kind:'FORMAL_VALUED_REGISTERED'}
    }));
    return;
   }
@@ -65,6 +74,7 @@ self.addEventListener('notificationclick',event=>{
  event.notification.close();
  event.waitUntil((async()=>{
   // WebKit declarative notifications may omit custom data on click.
+  const valued=event.notification.tag===VALUED_TAG;
   const material=event.notification.tag===MATERIAL_TAG;
   const approval=event.notification.tag===APPROVAL_TAG;
   const url=new URL(approval?'./#approvals':material?'./#alerts':'./',self.registration.scope).href;
@@ -72,7 +82,11 @@ self.addEventListener('notificationclick',event=>{
   const clients=await self.clients.matchAll({type:'window',includeUncontrolled:true});
   const client=clients.find(c=>c.url.startsWith(self.registration.scope));
   if(client){
-   if(material||approval){
+   if(valued){
+    // The public shell has no authenticated valuation viewer. Open only
+    // its existing home, without bypassing the local PIN or showing details.
+    try{if(typeof client.navigate==='function')await client.navigate(url);}catch{}
+   }else if(material||approval){
     // Prefer navigation so the installed app opens the alert section after PIN unlock.
     try{
      if(typeof client.navigate!=='function'||!await client.navigate(url)){
