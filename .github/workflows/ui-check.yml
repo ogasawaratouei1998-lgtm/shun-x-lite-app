@@ -53,7 +53,7 @@ jobs:
           set -eu
           base='https://ogasawaratouei1998-lgtm.github.io/shun-x-lite-app'
           for n in $(seq 1 18); do
-            if curl -fsSL --retry 1 "$base/index.html" | grep -q 'enrollment.js?v=28'; then break; fi
+            if curl -fsSL --retry 1 "$base/index.html" | grep -q 'enrollment.js?v=29'; then break; fi
             if [ "$n" = 18 ]; then echo 'PAGES_UPDATE_MISSING'; exit 1; fi
             sleep 5
           done
@@ -62,12 +62,12 @@ jobs:
           curl -fsSL --retry 2 "$base/index.html" | grep -q 'id="update-status"'
           curl -fsSL --retry 2 "$base/index.html" | grep -q 'id="live-progress"'
           curl -fsSL --retry 2 "$base/style.css" | grep -q 'color-scheme:light'
-          curl -fsSL --retry 2 "$base/version.json" | grep -q '"version": 28'
-          curl -fsSL --retry 2 "$base/index.html" | grep -q 'アプリ版：v28'
+          curl -fsSL --retry 2 "$base/version.json" | grep -q '"version": 29'
+          curl -fsSL --retry 2 "$base/index.html" | grep -q 'アプリ版：v29'
           curl -fsSL --retry 2 "$base/icon.svg" | grep -q 'SHUN-X gold growth mark'
-          curl -fsSL --retry 2 "$base/icon-180.png?v=28" -o /tmp/shunx-icon.png
+          curl -fsSL --retry 2 "$base/icon-180.png?v=29" -o /tmp/shunx-icon.png
           test "$(wc -c < /tmp/shunx-icon.png)" -eq 97453
-          curl -fsSL --retry 2 "$base/sw.js" | grep -q 'shunx-pages-preview-v28'
+          curl -fsSL --retry 2 "$base/sw.js" | grep -q 'shunx-pages-preview-v29'
           curl -fsSL --retry 2 "$base/boot.js" | grep -q 'shunxEnrollmentBooted'
           curl -fsSL --retry 2 "$base/index.html" | grep -q 'id="screen-pin"'
           curl -fsSL --retry 2 "$base/local-pin.js" | grep -q 'PBKDF2'
@@ -78,4 +78,6 @@ jobs:
           curl -fsSI --retry 2 "$base/browser-registration.js" | tr -d '\r' | grep -Ei '^content-type: *(text/javascript|application/javascript|application/x-javascript)' >/dev/null
           curl -fsSL --retry 2 "$base/index.html" | grep -q 'id="badge-clear"'
           curl -fsSL --retry 2 "$base/sw.js" | grep -q 'setAppBadge(1)'
-          echo 'DEPLOYED_PWA_V28_VERIFIED: source loaded; no backend registration attempted'
+          curl -fsSL --retry 2 "$base/enrollment.js" | grep -q '管理者遠隔試験'
+          curl -fsSL --retry 2 "$base/browser-registration.js" | grep -q 'remoteTests'
+          echo 'DEPLOYED_PWA_V29_VERIFIED: source loaded; no backend registration attempted'

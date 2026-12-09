@@ -94,5 +94,10 @@ export async function inspectRemote({code,endpoint,fetcher=fetch}){
  const endpointHash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
  const info=await request('inspect',{fetcher,body:{app:APP,code,endpointHash}});
  if(typeof info?.deviceRegistered!=='boolean'||typeof info?.deviceMatches!=='boolean'||!info?.tests||typeof info.tests.first!=='string'||typeof info.tests.second!=='string'||typeof info.tests.third!=='string'||info.deliveryConfirmed!==false)throw Error('INSPECT_UNCONFIRMED');
- return {deviceRegistered:info.deviceRegistered,deviceMatches:info.deviceMatches,tests:{first:info.tests.first,second:info.tests.second,third:info.tests.third},deliveryConfirmed:false};
+ // Missing or malformed history is unavailable, not unsent.
+ const states=new Set(['accepted','not_attempted','unknown','claimed','gone']);
+ const remote=info.remoteTests;
+ const remoteTests=remote&&['connectivity','foreground','background'].every(k=>states.has(remote[k]))?
+  {connectivity:remote.connectivity,foreground:remote.foreground,background:remote.background}:null;
+ return {deviceRegistered:info.deviceRegistered,deviceMatches:info.deviceMatches,tests:{first:info.tests.first,second:info.tests.second,third:info.tests.third},remoteTests,deliveryConfirmed:false};
 }

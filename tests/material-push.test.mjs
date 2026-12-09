@@ -10,7 +10,7 @@ function fixture({hasClient=true,canNavigate=true,badge='supported'}={}){
  const handlers={},shown=[],windows=[],navigations=[],messages=[],badges=[];
  let focuses=0;
  const client={
-  url:ROOT+'?app=v28',
+  url:ROOT+'?app=v29',
   async navigate(url){if(!canNavigate)throw Error('NAVIGATION_BLOCKED');navigations.push(url);return this;},
   async focus(){focuses++;return this;},
   postMessage(v){messages.push(v);}
