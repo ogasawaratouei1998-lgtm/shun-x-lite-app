@@ -3,7 +3,7 @@ const load=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
 const script=load('enrollment.js');
 const body=script.replace(/^import[^\n]*\n/,'');
 const evaluate=new Function('document','navigator','window','Notification','prepare','register','unregister','recoverSubscription','thirdDisplayTest','inspectRemote',body);
-async function screen({standalone=true,permission='granted',health=true,hasSubscription=true,sharedWorker=false}={}){
+async function screen({standalone=true,permission='granted',health=true,hasSubscription=true,sharedWorker=false,remoteTests=null}={}){
  const ids=['push-prepare','push-enroll','push-repair','push-remove','push-remote-test','push-inspect','push-diagnose','pairing-code','remote-code','enroll-status','enroll-guidance','remote-test-status','inspect-status','diagnose-status'];
  const elements=Object.fromEntries(ids.map(id=>[id,{id,value:'',textContent:'',disabled:false,callbacks:{},setAttribute(){},addEventListener(type,fn){this.callbacks[type]=fn;}}]));
  const document={getElementById:id=>elements[id]};
@@ -15,7 +15,7 @@ async function screen({standalone=true,permission='granted',health=true,hasSubsc
  const window={isSecureContext:true,Notification,matchMedia:()=>({matches:standalone}),addEventListener(){}};
  if(sharedWorker)window.__shunxWorkerReady=Promise.resolve(reg);
  let count=0,received=null,remote=0,inspections=0,repairs=0;
- evaluate(document,navigator,window,Notification,async()=>{if(!health)throw Error('ENROLLMENT_UNAVAILABLE');return new Uint8Array(65)},async args=>{count++;received=args;return {registered:true}},async()=>({localRevoked:true,serverConfirmed:true}),async({code})=>{repairs++;assert.equal(code,'A'.repeat(43));return {repaired:true,deviceMatches:true,deliveryConfirmed:false}},async({code})=>{remote++;assert.equal(code,'A'.repeat(43));return {accepted:true,deliveryConfirmed:false}},async({code,endpoint})=>{inspections++;assert.equal(code,'A'.repeat(43));assert.match(endpoint,/web.push.apple.com/);return {deviceRegistered:true,deviceMatches:true,tests:{first:'accepted',second:'accepted',third:'not_attempted'},deliveryConfirmed:false};});
+ evaluate(document,navigator,window,Notification,async()=>{if(!health)throw Error('ENROLLMENT_UNAVAILABLE');return new Uint8Array(65)},async args=>{count++;received=args;return {registered:true}},async()=>({localRevoked:true,serverConfirmed:true}),async({code})=>{repairs++;assert.equal(code,'A'.repeat(43));return {repaired:true,deviceMatches:true,deliveryConfirmed:false}},async({code})=>{remote++;assert.equal(code,'A'.repeat(43));return {accepted:true,deliveryConfirmed:false}},async({code,endpoint})=>{inspections++;assert.equal(code,'A'.repeat(43));assert.match(endpoint,/web.push.apple.com/);return {deviceRegistered:true,deviceMatches:true,tests:{first:'accepted',second:'accepted',third:'not_attempted'},remoteTests,deliveryConfirmed:false};});
  await new Promise(r=>setImmediate(r));
  return {elements,window,getRegistrations:()=>registrations,getCount:()=>count,getReceived:()=>received,getRemote:()=>remote,getInspections:()=>inspections,getRepairs:()=>repairs,click:async id=>elements[id].callbacks.click()};
 }
@@ -52,14 +52,14 @@ test('server closed remains visible without submitting enrollment',async()=>{
 });
 test('public shell matches versioned script, cache and module and exposes no server secrets',()=>{
  const html=load('index.html'),sw=load('sw.js');
- assert.match(html,/boot\.js/);assert.match(html,/enrollment\.js\?v=28/);
- assert.match(sw,/shunx-pages-preview-v28/);
+ assert.match(html,/boot\.js/);assert.match(html,/enrollment\.js\?v=29/);
+ assert.match(sw,/shunx-pages-preview-v29/);
  assert.match(sw,/browser-registration\.js/);
  assert.match(sw,/boot\.js/);
  for(const t of [html,sw,script,load('boot.js')])assert.doesNotMatch(t,/SHUNX_PUSH_SEED|SUPABASE_SERVICE_ROLE_KEY|SHUNX_PUSH_DISPATCH/);
 });
 
-test('iPhone form labels and actions have explicit block layout and versioned assets',()=>{const css=load('style.css'),html=load('index.html'),sw=load('sw.js');assert.match(css,/#settings \.panel label\{display:block/);assert.match(css,/#settings \.panel button\{display:block;width:100%/);assert.match(html,/アプリ版：v28/);assert.match(html,/id="reload-app"/);assert.match(html,/id="enable"/);assert.match(html,/id="push-repair"/);assert.match(sw,/self\.skipWaiting\(\)/);});
+test('iPhone form labels and actions have explicit block layout and versioned assets',()=>{const css=load('style.css'),html=load('index.html'),sw=load('sw.js');assert.match(css,/#settings \.panel label\{display:block/);assert.match(css,/#settings \.panel button\{display:block;width:100%/);assert.match(html,/アプリ版：v29/);assert.match(html,/id="reload-app"/);assert.match(html,/id="enable"/);assert.match(html,/id="push-repair"/);assert.match(sw,/self\.skipWaiting\(\)/);});
 
 test('remote delivery is never triggered by startup or by merely registering',async()=>{const v=await screen();assert.equal(v.getRemote(),0);v.elements['pairing-code'].value='A'.repeat(43);await v.click('push-enroll');assert.equal(v.getRemote(),0);});
 test('remote physical delivery test requires explicit button and pairing code',async()=>{const v=await screen();await v.click('push-remote-test');assert.equal(v.getRemote(),0);v.elements['remote-code'].value='A'.repeat(43);await v.click('push-remote-test');assert.equal(v.getRemote(),1);assert.match(v.elements['remote-test-status'].textContent,/iPhoneに届いたか/);assert.equal(v.elements['remote-code'].value,'');});
@@ -82,7 +82,7 @@ test('owner device inspection compares server registration without sending notif
  assert.match(v.elements['inspect-status'].textContent,/一致しています/);assert.match(v.elements['inspect-status'].textContent,/第3回：未送信/);
  assert.match(v.elements['inspect-status'].textContent,/遠隔送信なし/);
 });
-test('inspection control is included in startup fallback and versioned shell',()=>{const h=load('index.html'),s=load('sw.js'),b=load('boot.js');assert.match(h,/id="push-inspect"/);assert.match(h,/id="inspect-status"/);assert.match(b,/push-inspect/);assert.match(s,/shunx-pages-preview-v28/);});
+test('inspection control is included in startup fallback and versioned shell',()=>{const h=load('index.html'),s=load('sw.js'),b=load('boot.js');assert.match(h,/id="push-inspect"/);assert.match(h,/id="inspect-status"/);assert.match(b,/push-inspect/);assert.match(s,/shunx-pages-preview-v29/);});
 
 test('missing local subscription is repaired only on an explicit owner tap, without sending',async()=>{
  const v=await screen();assert.equal(v.getRepairs(),0);assert.equal(v.getRemote(),0);
@@ -104,7 +104,7 @@ test('premium preview retains every existing notification operation and hides pr
  }
  assert.match(html,/銘柄選別・分析の進捗/);
  assert.match(html,/個別銘柄の評価・株価は非公開/);
- assert.match(html,/アプリ版：v28/);
+ assert.match(html,/アプリ版：v29/);
  assert.doesNotMatch(html,/src="\.\/account\.js"/);
  assert.doesNotMatch(app,/\/api\/research|fetch\('\/api\//);
  assert.match(css,/--gold:/);
@@ -118,7 +118,7 @@ test('public service worker retains fixed push payload handlers and scoped URLs'
  assert.match(sw,/web_push===8030/);
  assert.match(sw,/REMOTE_CONNECTIVITY_TEST/);
  assert.match(sw,/notificationclick/);
- assert.match(sw,/shunx-pages-preview-v28/);
+ assert.match(sw,/shunx-pages-preview-v29/);
  assert.match(sw,/icon-180\.png/);
 });
 
@@ -151,4 +151,25 @@ test('register errors preserve an existing valid subscription; repair reads back
    {deviceRegistered:true,deviceMatches:true,tests:{first:'accepted',second:'accepted',third:'accepted'},deliveryConfirmed:false}));};
  assert.deepEqual(await adapter.recoverSubscription({manager,key,code,permission:'granted',fetcher}),{repaired:true,deviceMatches:true,deliveryConfirmed:false});
  assert.deepEqual(calls,['repair','inspect']);assert.equal(revokes,0);
+});
+
+test('owner inspection presents remote receipt categories separately without claiming display',async()=>{
+ const v=await screen({remoteTests:{connectivity:'accepted',foreground:'unknown',background:'accepted'}});
+ v.elements['remote-code'].value='A'.repeat(43);await v.click('push-inspect');
+ const msg=v.elements['inspect-status'].textContent;
+ assert.match(msg,/旧アプリ試験/);assert.match(msg,/接続：Apple側受付済み／起動中：結果不明／終了中：Apple側受付済み/);
+ assert.match(msg,/表示やバッジ表示を証明するものではありません/);
+ assert.equal(v.getInspections(),1);assert.equal(v.getRemote(),0);assert.equal(v.getRepairs(),0);
+ const legacy=await screen();legacy.elements['remote-code'].value='A'.repeat(43);await legacy.click('push-inspect');
+ assert.match(legacy.elements['inspect-status'].textContent,/管理者遠隔試験の履歴は未取得/);
+});
+test('browser inspect accepts only known remote receipt states and keeps old response compatible',async()=>{
+ const adapter=await import('data:text/javascript;base64,'+Buffer.from(load('browser-registration.js')).toString('base64'));
+ const base={deviceRegistered:true,deviceMatches:true,tests:{first:'accepted',second:'accepted',third:'not_attempted'},deliveryConfirmed:false};
+ const valid={connectivity:'accepted',foreground:'unknown',background:'claimed'};
+ for(const [extra,expected] of [[{},null],[{remoteTests:valid},valid],[{remoteTests:{...valid,background:'unexpected'}},null],[{remoteTests:{connectivity:'accepted'}},null]]){
+  const result=await adapter.inspectRemote({code:'A'.repeat(43),endpoint:'https://web.push.apple.com/synthetic',fetcher:async(url,opts)=>{
+   assert.match(url,/\/inspect$/);assert.equal(JSON.parse(opts.body).endpoint,undefined);return new Response(JSON.stringify({...base,...extra}));}});
+  assert.deepEqual(result.remoteTests,expected);assert.equal(result.deliveryConfirmed,false);
+ }
 });

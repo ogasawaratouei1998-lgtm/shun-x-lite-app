@@ -1,9 +1,9 @@
-import {prepare,register,unregister,recoverSubscription,thirdDisplayTest,inspectRemote} from './browser-registration.js?v=28';
+import {prepare,register,unregister,recoverSubscription,thirdDisplayTest,inspectRemote} from './browser-registration.js?v=29';
 const $=id=>document.getElementById(id);
 const iOS=/iPad|iPhone|iPod/.test(navigator.userAgent||'');
 const standalone=window.matchMedia?.('(display-mode: standalone)')?.matches===true || navigator.standalone===true;
 let reg=null,key=null,busy=false;
-let last='通知登録 v28 を読み込みました。通知サーバーと端末の状態を確認しています。';
+let last='通知登録 v29 を読み込みました。通知サーバーと端末の状態を確認しています。';
 function hint(){
  if(!window.isSecureContext)return 'HTTPSで開いてください。';
  if(!('serviceWorker' in navigator))return 'このブラウザーではService Workerが使用できません。';
@@ -118,7 +118,9 @@ $('push-inspect').addEventListener('click',async()=>{
   if(!sub){out.textContent='この端末にプッシュ購読がありません。再登録の要否を確認してください。遠隔送信なし。';return;}
   const state=await inspectRemote({code,endpoint:sub.endpoint});
   const label=s=>s==='accepted'?'Apple側受付済み':s==='not_attempted'?'未送信':s==='unknown'?'結果不明':s==='claimed'?'送信処理中':s==='gone'?'端末無効':'要確認';
-  out.textContent=(state.deviceMatches?'このiPhoneの購読とサーバー登録は一致しています。':state.deviceRegistered?'サーバーの登録端末とこのiPhoneの購読が一致しません。再登録は原因確認後に行ってください。':'サーバーに登録端末がありません。')+' 第1回：'+label(state.tests.first)+'／第2回：'+label(state.tests.second)+'／第3回：'+label(state.tests.third)+'。受付はiPhone表示の確認ではありません。遠隔送信なし。';
+  out.textContent=(state.deviceMatches?'このiPhoneの購読とサーバー登録は一致しています。':state.deviceRegistered?'サーバーの登録端末とこのiPhoneの購読が一致しません。再登録は原因確認後に行ってください。':'サーバーに登録端末がありません。')+' 旧アプリ試験 第1回：'+label(state.tests.first)+'／第2回：'+label(state.tests.second)+'／第3回：'+label(state.tests.third)+'。'+
+   (state.remoteTests?' 管理者遠隔試験 接続：'+label(state.remoteTests.connectivity)+'／起動中：'+label(state.remoteTests.foreground)+'／終了中：'+label(state.remoteTests.background)+'。':' 管理者遠隔試験の履歴は未取得です。')+
+   ' サーバー全体の試験履歴であり、現在の端末への表示やバッジ表示を証明するものではありません。遠隔送信なし。';
  }catch(e){out.textContent='照合できませんでした（'+((e?.message||'').startsWith('BACKEND_')?e.message:'通信または設定')+'）。コードと通信を確認してください。遠隔送信なし。';}
  finally{busy=false;paint();}
 });
