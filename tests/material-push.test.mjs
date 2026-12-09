@@ -6,17 +6,18 @@ import vm from 'node:vm';
 const ROOT='https://ogasawaratouei1998-lgtm.github.io/shun-x-lite-app/';
 const worker=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
 
-function fixture({hasClient=true,canNavigate=true}={}){
- const handlers={},shown=[],windows=[],navigations=[],messages=[];
+function fixture({hasClient=true,canNavigate=true,badge='supported'}={}){
+ const handlers={},shown=[],windows=[],navigations=[],messages=[],badges=[];
  let focuses=0;
  const client={
-  url:ROOT+'?app=v27',
+  url:ROOT+'?app=v28',
   async navigate(url){if(!canNavigate)throw Error('NAVIGATION_BLOCKED');navigations.push(url);return this;},
   async focus(){focuses++;return this;},
   postMessage(v){messages.push(v);}
  };
  const self={
   location:{origin:new URL(ROOT).origin},
+  navigator:badge==='unsupported'?{}:{async setAppBadge(value){badges.push(value);if(badge==='reject')throw Error('BADGE_DENIED');}},
   registration:{
    scope:ROOT,
    async showNotification(title,options){shown.push({title,options});}
@@ -45,7 +46,7 @@ function fixture({hasClient=true,canNavigate=true}={}){
   });
   if(pending)await pending;
  }
- return {push,click,shown,windows,navigations,messages,focuses:()=>focuses};
+ return {push,click,shown,windows,navigations,messages,badges,focuses:()=>focuses};
 }
 const material=(patch={})=>({
  web_push:8030,
@@ -158,4 +159,15 @@ test('formal VALUED receiver uses fixed generic text, never BUY or approval, and
  const invalid=fixture();
  await invalid.push(material({tag:'shunx-formal-valued-v1',navigate:'https://evil.invalid/'}));
  assert.equal(invalid.shown.length,0);
+});
+
+test('known visible remote notifications set a binary badge; unknown ones do not',async()=>{
+ const f=fixture();
+ for(const tag of ['shunx-material-alert-v1','shunx-formal-valued-v1','shunx-improvement-approval-v1','shunx-remote-connectivity-v2','shunx-remote-connectivity-v3'])await f.push(material({tag}));
+ assert.deepEqual(f.badges,[1,1,1,1,1]);assert.equal(f.shown.length,5);
+ await f.push(material({tag:'unknown'}));assert.equal(f.badges.length,5);
+ await f.click({tag:'shunx-material-alert-v1'});assert.equal(f.badges.length,5);
+});
+test('badge failure or unsupported API cannot suppress an accepted visible notification',async()=>{
+ for(const badge of ['unsupported','reject']){const f=fixture({badge});await f.push(material());assert.equal(f.shown.length,1);}
 });
