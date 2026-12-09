@@ -14,6 +14,6 @@ test('premium icon is an opaque 180px PNG, valid RGB raster and matches the decl
  const background=pixel(90,15),gold=pixel(124,90);
  assert.ok(background.every(n=>n<60));assert.ok(gold[0]>gold[1]&&gold[1]>gold[2]&&gold[0]>120);
  assert.match(svg,/SHUN-X gold growth mark/);assert.equal((svg.match(/<polygon /g)||[]).length,8);
- assert.match(html,/apple-touch-icon[^>]*icon-180\.png\?v=27/);assert.ok(sw.includes('./icon-180.png?v=27'));
+ assert.match(html,/apple-touch-icon[^>]*icon-180\.png\?v=28/);assert.ok(sw.includes('./icon-180.png?v=28'));
  const manifest=JSON.parse(read('manifest.webmanifest'));assert.equal(manifest.id,'./');assert.equal(manifest.scope,'./');assert.equal(manifest.start_url,'./');assert.ok(manifest.icons.some(i=>i.src==='./icon-180.png'&&i.sizes==='180x180'));
 });

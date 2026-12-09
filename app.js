@@ -1,4 +1,4 @@
-import {canTest} from './model.js?v=27';
+import {canTest} from './model.js?v=28';
 const $=id=>document.getElementById(id);
 const pages=['home','approvals','settings'];
 function page(name){
