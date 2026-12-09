@@ -1,4 +1,4 @@
-import {canTest} from './model.js?v=26';
+import {canTest} from './model.js?v=27';
 const $=id=>document.getElementById(id);
 const pages=['home','approvals','settings'];
 function page(name){
@@ -54,9 +54,14 @@ $('test').addEventListener('click',async()=>{
   $('push-status').textContent='端末内テストを要求しました。表示は実機で確認してください。';
  }catch{$('push-status').textContent='端末内テストに失敗しました。';}
 });
+window.addEventListener('focus',status);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')status();});
 status();
 if(supported){
- navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{registration=r;status();})
+ // One registration promise shared by the enrollment module. Do not
+ // unregister, change scope, or force a second update at startup.
+ window.__shunxWorkerReady=navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(()=>navigator.serviceWorker.ready);
+ window.__shunxWorkerReady.then(r=>{registration=r;status();})
   .catch(()=>{$('push-status').textContent='Service Workerの起動に失敗しました。';});
 }
 

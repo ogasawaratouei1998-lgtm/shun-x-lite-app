@@ -1,9 +1,9 @@
-import {prepare,register,unregister,recoverSubscription,thirdDisplayTest,inspectRemote} from './browser-registration.js?v=26';
+import {prepare,register,unregister,recoverSubscription,thirdDisplayTest,inspectRemote} from './browser-registration.js?v=27';
 const $=id=>document.getElementById(id);
 const iOS=/iPad|iPhone|iPod/.test(navigator.userAgent||'');
 const standalone=window.matchMedia?.('(display-mode: standalone)')?.matches===true || navigator.standalone===true;
 let reg=null,key=null,busy=false;
-let last='通知登録 v26 を読み込みました。通知サーバーと端末の状態を確認しています。';
+let last='通知登録 v27 を読み込みました。通知サーバーと端末の状態を確認しています。';
 function hint(){
  if(!window.isSecureContext)return 'HTTPSで開いてください。';
  if(!('serviceWorker' in navigator))return 'このブラウザーではService Workerが使用できません。';
@@ -58,7 +58,7 @@ $('push-enroll').addEventListener('click',async()=>{
   message('端末登録に成功しました。遠隔通知の受信確認はこれから実施します。');
  }catch(e){
   const v=e?.message||'';
-  message(v==='KEY_MISMATCH'?'以前の通知鍵の購読が残っていました。再度「通知サーバーの状態を確認」して登録してください。':v==='BACKEND_409'?'別の端末がすでに登録されています。サーバー側の登録をご確認ください。':'端末登録を確認できません。通知設定とサーバー接続を確認してください。');
+  message(v==='KEY_MISMATCH'?'以前の通知鍵の購読が残っていました。再度「通知サーバーの状態を確認」して登録してください。':v==='BACKEND_409'?'サーバーに登録済みの端末があります。現在の購読は解除していません。端末照合を行い、必要な場合のみ復旧してください。':'端末登録を確認できません。通知設定とサーバー接続を確認してください。');
  }finally{
   $('pairing-code').value='';busy=false;paint();
  }
@@ -73,8 +73,11 @@ $('push-repair').addEventListener('click',async()=>{
  if(!/^[A-Za-z0-9_-]{43}$/.test(code)){message('初回端末登録用コード欄に43文字のコードを入力してください。復旧は実行していません。');return;}
  busy=true;paint();message('このiPhoneのプッシュ購読を再作成し、登録コードを使ってサーバーの購読を更新しています。通知は送信しません。');
  try{
-  await recoverSubscription({manager:reg.pushManager,key,code,permission:Notification.permission});
-  message('復旧登録が完了しました。手順3の診断で購読ありを確認し、手順4で登録照合してください。通知はまだ送信していません。');
+  const result=await recoverSubscription({manager:reg.pushManager,key,code,permission:Notification.permission});
+  if(result.deviceMatches!==true)throw Error('REPAIR_READBACK_MISMATCH');
+  message('復旧登録が完了し、このiPhoneとサーバーの登録一致を確認しました。コードの再入力は不要です。通知はまだ送信していません。');
+  $('inspect-status').textContent='復旧時に端末とサーバーの登録一致を確認しました。遠隔送信なし。';
+  await diagnose();
  }catch(e){const v=e?.message||'';message('購読の復旧を確認できません（'+(v.startsWith('BACKEND_')?v:v==='KEY_MISMATCH'?'通知鍵が不一致':v==='SETUP_REQUIRED'?'設定不足':'端末または通信エラー')+'）。通知の自動送信・再登録は行いません。');}
  finally{$('pairing-code').value='';busy=false;paint();}
 });
@@ -82,19 +85,25 @@ $('push-repair').addEventListener('click',async()=>{
 const remoteStatus=$('remote-test-status');
 function remoteMessage(text){remoteStatus.textContent=text;remoteStatus.setAttribute?.('data-result','updated');}
 // No network or remote send: confirm only local Apple permission, SW and subscription state.
-$('push-diagnose').addEventListener('click',async()=>{
+let diagnosisGeneration=0;
+async function diagnose(){
+ const generation=++diagnosisGeneration;
  const out=$('diagnose-status');out.textContent='iPhoneの通知の状態を確認しています。遠隔送信はしません。';
  if(iOS&&!standalone){out.textContent='ホーム画面のSHUN-X Liteアプリで開いてください。遠隔送信なし。';return;}
  if(!('Notification' in window)||Notification.permission!=='granted'){out.textContent='通知が許可されていません。iPhoneの設定でSHUN-X Liteの通知を許可してください。遠隔送信なし。';return;}
  if(!reg||!reg.pushManager){out.textContent='通知のService Workerが起動していません。アプリを閉じて起動し直してください。遠隔送信なし。';return;}
  try{
   const subscription=await reg.pushManager.getSubscription();
+  if(generation!==diagnosisGeneration)return;
   if(!subscription){out.textContent='このiPhoneには有効なプッシュ購読がありません。手順2の初回端末登録用コードを入力して「このiPhoneの購読を復旧する」を押してください。遠隔送信なし。';return;}
   const found=typeof reg.getNotifications==='function'?await reg.getNotifications({tag:'shunx-remote-connectivity-v2'}):[];
+  if(generation!==diagnosisGeneration)return;
   const count=Array.isArray(found)?found.length:0;
   out.textContent='通知許可済み・Apple向け端末購読あり。'+(count?'表示履歴の候補 '+count+' 件を端末で確認できます。':'現在表示中の改善版通知は未検出です。')+' iPhoneの「設定 → 通知 → SHUN-X Lite」と集中モード、通知センターも確認してください。遠隔送信なし。';
- }catch{out.textContent='端末購読を確認できません。通知設定とアプリの再起動をご確認ください。遠隔送信なし。';}
-});
+ }catch{if(generation===diagnosisGeneration)out.textContent='端末購読を確認できません。通知設定とアプリの再起動をご確認ください。遠隔送信なし。';}
+}
+$('push-diagnose').addEventListener('click',diagnose);
+function refreshDiagnosis(){paint();if(!busy&&reg)void diagnose();}
 // Inspect the enrolled device by endpoint digest. It never triggers a push or retries a test.
 $('push-inspect').addEventListener('click',async()=>{
  const out=$('inspect-status');out.textContent='端末とサーバーを照合しています。遠隔送信なし。';
@@ -152,18 +161,20 @@ $('push-remove').addEventListener('click',async()=>{
  }catch{message('解除処理に失敗しました。');}
  finally{busy=false;key=null;$('pairing-code').value='';paint();}
 });
-window.addEventListener('focus',paint);
-window.addEventListener('shunx-notification-permission-changed',paint);
+window.addEventListener('focus',refreshDiagnosis);
+window.addEventListener('shunx-notification-permission-changed',refreshDiagnosis);
+document.addEventListener?.('visibilitychange',()=>{if(document.visibilityState==='visible')refreshDiagnosis();});
 paint();
 // Connectivity can be tested independently of Service Worker startup.
 check();
 if(!window.isSecureContext||!('serviceWorker' in navigator)||!('Notification' in window)){
  message('ブラウザーの通知機能を使用できません。'+hint());
 }else{
- navigator.serviceWorker.register('./sw.js').then(r=>{
+ const ready=window.__shunxWorkerReady||navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(r=>navigator.serviceWorker.ready||r);
+ ready.then(r=>{
   reg=r;paint();
   if(!r.pushManager)message('Service Workerは起動しましたが、遠隔通知に対応していません。');
-  return r.update().catch(()=>{});
+  void diagnose();
  }).catch(()=>message('Service Workerの起動に失敗しました。アプリを終了して再起動してください。'));
 }
 

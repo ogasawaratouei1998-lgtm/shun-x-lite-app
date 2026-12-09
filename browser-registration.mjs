@@ -29,8 +29,9 @@ export async function register({manager,key,code,permission,fetcher=fetch}){
   if(v.registered!==true)throw Error('REGISTER_FAILED');
   return {registered:true};
  }catch(e){
-  // No auto retry; local revocation prevents an ambiguously accepted old registration from receiving.
-  try{await sub.unsubscribe();}catch{}
+  // subscribe() may return an existing valid subscription. A 409 or
+  // ambiguous response cannot justify destroying it. Keep it for explicit
+  // authenticated inspection or repair; never revoke automatically.
   throw e;
  }
 }

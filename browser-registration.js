@@ -29,8 +29,9 @@ export async function register({manager,key,code,permission,fetcher=fetch}){
   if(v.registered!==true)throw Error('REGISTER_FAILED');
   return {registered:true};
  }catch(e){
-  // No auto retry; local revocation prevents an ambiguously accepted old registration from receiving.
-  try{await sub.unsubscribe();}catch{}
+  // subscribe() may return an existing valid subscription. A 409 or
+  // ambiguous response cannot justify destroying it. Keep it for explicit
+  // authenticated inspection or repair; never revoke automatically.
   throw e;
  }
 }
@@ -70,7 +71,13 @@ export async function recoverSubscription({manager,key,code,permission,fetcher=f
  if(!actual||new Uint8Array(actual).length!==key.length||new Uint8Array(actual).some((v,i)=>v!==key[i]))throw Error('KEY_MISMATCH');
  const result=await request('repair',{fetcher,body:{app:APP,code,subscription:sub.toJSON()}});
  if(result?.repaired!==true)throw Error('REPAIR_UNCONFIRMED');
- return {repaired:true,deliveryConfirmed:false};
+ // Verify the same local endpoint is still present and read back the
+ // owner-authenticated server slot using the same in-memory code.
+ const current=await manager.getSubscription();
+ if(!current||current.endpoint!==sub.endpoint)throw Error('LOCAL_SUBSCRIPTION_CHANGED');
+ const state=await inspectRemote({code,endpoint:current.endpoint,fetcher});
+ if(!state.deviceRegistered||!state.deviceMatches)throw Error('REPAIR_READBACK_MISMATCH');
+ return {repaired:true,deviceMatches:true,deliveryConfirmed:false};
 }
 export async function thirdDisplayTest({code,fetcher=fetch}){
  if(typeof code!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(code))throw Error('SETUP_REQUIRED');
