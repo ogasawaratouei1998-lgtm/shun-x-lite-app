@@ -1,6 +1,6 @@
 // Public SHUN-X Lite PWA: only a generic material-alert banner, never confidential research.
-const CACHE='shunx-pages-preview-v26';
-const SHELL=['./','./index.html','./style.css?v=26','./app.js?v=26','./boot.js?v=26','./local-pin.js?v=26','./model.js?v=26','./progress.mjs?v=26','./enrollment.js?v=26','./browser-registration.js?v=26','./manifest.webmanifest','./icon.svg','./icon-180.png','./icon-180.png?v=26'];
+const CACHE='shunx-pages-preview-v27';
+const SHELL=['./','./index.html','./style.css?v=27','./app.js?v=27','./boot.js?v=27','./local-pin.js?v=27','./model.js?v=27','./progress.mjs?v=27','./enrollment.js?v=27','./browser-registration.js?v=27','./manifest.webmanifest','./icon.svg','./icon-180.png','./icon-180.png?v=27'];
 const APP_HOME='https://ogasawaratouei1998-lgtm.github.io/shun-x-lite-app/';
 const MATERIAL_TAG='shunx-material-alert-v1';
 const VALUED_TAG='shunx-formal-valued-v1';

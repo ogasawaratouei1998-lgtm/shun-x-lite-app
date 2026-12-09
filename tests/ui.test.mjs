@@ -3,19 +3,21 @@ const load=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
 const script=load('enrollment.js');
 const body=script.replace(/^import[^\n]*\n/,'');
 const evaluate=new Function('document','navigator','window','Notification','prepare','register','unregister','recoverSubscription','thirdDisplayTest','inspectRemote',body);
-async function screen({standalone=true,permission='granted',health=true}={}){
+async function screen({standalone=true,permission='granted',health=true,hasSubscription=true,sharedWorker=false}={}){
  const ids=['push-prepare','push-enroll','push-repair','push-remove','push-remote-test','push-inspect','push-diagnose','pairing-code','remote-code','enroll-status','enroll-guidance','remote-test-status','inspect-status','diagnose-status'];
  const elements=Object.fromEntries(ids.map(id=>[id,{id,value:'',textContent:'',disabled:false,callbacks:{},setAttribute(){},addEventListener(type,fn){this.callbacks[type]=fn;}}]));
  const document={getElementById:id=>elements[id]};
- const manager={subscribe:async()=>({}),getSubscription:async()=>({endpoint:'https://web.push.apple.com/synthetic'})};
+ const manager={subscribe:async()=>({}),getSubscription:async()=>hasSubscription?({endpoint:'https://web.push.apple.com/synthetic'}):null};
  const reg={pushManager:manager,update:async()=>{},getNotifications:async()=>[]};
- const navigator={userAgent:'Mozilla iPhone',standalone,serviceWorker:{register:async()=>reg}};
+ let registrations=0;
+ const navigator={userAgent:'Mozilla iPhone',standalone,serviceWorker:{register:async()=>{registrations++;return reg}}};
  const Notification={permission};
  const window={isSecureContext:true,Notification,matchMedia:()=>({matches:standalone}),addEventListener(){}};
+ if(sharedWorker)window.__shunxWorkerReady=Promise.resolve(reg);
  let count=0,received=null,remote=0,inspections=0,repairs=0;
- evaluate(document,navigator,window,Notification,async()=>{if(!health)throw Error('ENROLLMENT_UNAVAILABLE');return new Uint8Array(65)},async args=>{count++;received=args;return {registered:true}},async()=>({localRevoked:true,serverConfirmed:true}),async({code})=>{repairs++;assert.equal(code,'A'.repeat(43));return {repaired:true,deliveryConfirmed:false}},async({code})=>{remote++;assert.equal(code,'A'.repeat(43));return {accepted:true,deliveryConfirmed:false}},async({code,endpoint})=>{inspections++;assert.equal(code,'A'.repeat(43));assert.match(endpoint,/web.push.apple.com/);return {deviceRegistered:true,deviceMatches:true,tests:{first:'accepted',second:'accepted',third:'not_attempted'},deliveryConfirmed:false};});
+ evaluate(document,navigator,window,Notification,async()=>{if(!health)throw Error('ENROLLMENT_UNAVAILABLE');return new Uint8Array(65)},async args=>{count++;received=args;return {registered:true}},async()=>({localRevoked:true,serverConfirmed:true}),async({code})=>{repairs++;assert.equal(code,'A'.repeat(43));return {repaired:true,deviceMatches:true,deliveryConfirmed:false}},async({code})=>{remote++;assert.equal(code,'A'.repeat(43));return {accepted:true,deliveryConfirmed:false}},async({code,endpoint})=>{inspections++;assert.equal(code,'A'.repeat(43));assert.match(endpoint,/web.push.apple.com/);return {deviceRegistered:true,deviceMatches:true,tests:{first:'accepted',second:'accepted',third:'not_attempted'},deliveryConfirmed:false};});
  await new Promise(r=>setImmediate(r));
- return {elements,window,getCount:()=>count,getReceived:()=>received,getRemote:()=>remote,getInspections:()=>inspections,getRepairs:()=>repairs,click:async id=>elements[id].callbacks.click()};
+ return {elements,window,getRegistrations:()=>registrations,getCount:()=>count,getReceived:()=>received,getRemote:()=>remote,getInspections:()=>inspections,getRepairs:()=>repairs,click:async id=>elements[id].callbacks.click()};
 }
 test('notification controls are always interactive and report missing steps',async()=>{
  const v=await screen({permission:'default'});
@@ -50,14 +52,14 @@ test('server closed remains visible without submitting enrollment',async()=>{
 });
 test('public shell matches versioned script, cache and module and exposes no server secrets',()=>{
  const html=load('index.html'),sw=load('sw.js');
- assert.match(html,/boot\.js/);assert.match(html,/enrollment\.js\?v=26/);
- assert.match(sw,/shunx-pages-preview-v26/);
+ assert.match(html,/boot\.js/);assert.match(html,/enrollment\.js\?v=27/);
+ assert.match(sw,/shunx-pages-preview-v27/);
  assert.match(sw,/browser-registration\.js/);
  assert.match(sw,/boot\.js/);
  for(const t of [html,sw,script,load('boot.js')])assert.doesNotMatch(t,/SHUNX_PUSH_SEED|SUPABASE_SERVICE_ROLE_KEY|SHUNX_PUSH_DISPATCH/);
 });
 
-test('iPhone form labels and actions have explicit block layout and versioned assets',()=>{const css=load('style.css'),html=load('index.html'),sw=load('sw.js');assert.match(css,/#settings \.panel label\{display:block/);assert.match(css,/#settings \.panel button\{display:block;width:100%/);assert.match(html,/アプリ版：v26/);assert.match(html,/id="reload-app"/);assert.match(html,/id="enable"/);assert.match(html,/id="push-repair"/);assert.match(sw,/self\.skipWaiting\(\)/);});
+test('iPhone form labels and actions have explicit block layout and versioned assets',()=>{const css=load('style.css'),html=load('index.html'),sw=load('sw.js');assert.match(css,/#settings \.panel label\{display:block/);assert.match(css,/#settings \.panel button\{display:block;width:100%/);assert.match(html,/アプリ版：v27/);assert.match(html,/id="reload-app"/);assert.match(html,/id="enable"/);assert.match(html,/id="push-repair"/);assert.match(sw,/self\.skipWaiting\(\)/);});
 
 test('remote delivery is never triggered by startup or by merely registering',async()=>{const v=await screen();assert.equal(v.getRemote(),0);v.elements['pairing-code'].value='A'.repeat(43);await v.click('push-enroll');assert.equal(v.getRemote(),0);});
 test('remote physical delivery test requires explicit button and pairing code',async()=>{const v=await screen();await v.click('push-remote-test');assert.equal(v.getRemote(),0);v.elements['remote-code'].value='A'.repeat(43);await v.click('push-remote-test');assert.equal(v.getRemote(),1);assert.match(v.elements['remote-test-status'].textContent,/iPhoneに届いたか/);assert.equal(v.elements['remote-code'].value,'');});
@@ -80,7 +82,7 @@ test('owner device inspection compares server registration without sending notif
  assert.match(v.elements['inspect-status'].textContent,/一致しています/);assert.match(v.elements['inspect-status'].textContent,/第3回：未送信/);
  assert.match(v.elements['inspect-status'].textContent,/遠隔送信なし/);
 });
-test('inspection control is included in startup fallback and versioned shell',()=>{const h=load('index.html'),s=load('sw.js'),b=load('boot.js');assert.match(h,/id="push-inspect"/);assert.match(h,/id="inspect-status"/);assert.match(b,/push-inspect/);assert.match(s,/shunx-pages-preview-v26/);});
+test('inspection control is included in startup fallback and versioned shell',()=>{const h=load('index.html'),s=load('sw.js'),b=load('boot.js');assert.match(h,/id="push-inspect"/);assert.match(h,/id="inspect-status"/);assert.match(b,/push-inspect/);assert.match(s,/shunx-pages-preview-v27/);});
 
 test('missing local subscription is repaired only on an explicit owner tap, without sending',async()=>{
  const v=await screen();assert.equal(v.getRepairs(),0);assert.equal(v.getRemote(),0);
@@ -102,7 +104,7 @@ test('premium preview retains every existing notification operation and hides pr
  }
  assert.match(html,/銘柄選別・分析の進捗/);
  assert.match(html,/個別銘柄の評価・株価は非公開/);
- assert.match(html,/アプリ版：v26/);
+ assert.match(html,/アプリ版：v27/);
  assert.doesNotMatch(html,/src="\.\/account\.js"/);
  assert.doesNotMatch(app,/\/api\/research|fetch\('\/api\//);
  assert.match(css,/--gold:/);
@@ -116,10 +118,37 @@ test('public service worker retains fixed push payload handlers and scoped URLs'
  assert.match(sw,/web_push===8030/);
  assert.match(sw,/REMOTE_CONNECTIVITY_TEST/);
  assert.match(sw,/notificationclick/);
- assert.match(sw,/shunx-pages-preview-v26/);
+ assert.match(sw,/shunx-pages-preview-v27/);
  assert.match(sw,/icon-180\.png/);
 });
 
 test('three primary navigation routes and obsolete manual request/demo absent',()=>{const h=load('index.html'),a=load('app.js');const nav=h.match(/<nav class="bottom-nav"[\s\S]*?<\/nav>/)[0];assert.deepEqual([...nav.matchAll(/data-page="([^"]+)"/g)].map(m=>m[1]),['home','approvals','settings']);assert.doesNotMatch(h,/id="ticker-request"|id="demo-research"|id="operations"|id="research"/);assert.doesNotMatch(a,/filterSamples|operationTab|api\.github\.com|Authorization|localStorage/);assert.match(h,/id="alerts-summary"/);assert.match(a,/function openAlert/);assert.match(a,/page\('approvals'\)/);});
 
 test('approval center is notification and manual review only',()=>{const h=load('index.html'),a=load('app.js');assert.match(h,/id="approvals"/);assert.match(h,/承認件数は未取得/);assert.match(h,/GitHubで手動承認/);assert.doesNotMatch(h,/data-demo-decision/);assert.doesNotMatch(a,/data-demo-decision/);assert.match(a,/SHUNX_OPEN_APPROVALS/);assert.doesNotMatch(a,/fetch\([^\n]*approval|localStorage/);});
+
+test('shared worker startup diagnoses missing subscription without registering again or sending',async()=>{
+ const v=await screen({sharedWorker:true,hasSubscription:false});
+ assert.equal(v.getRegistrations(),0);
+ assert.match(v.elements['diagnose-status'].textContent,/有効なプッシュ購読がありません/);
+ assert.equal(v.getRepairs(),0);assert.equal(v.getRemote(),0);assert.equal(v.getCount(),0);
+});
+test('register errors preserve an existing valid subscription; repair reads back same endpoint once',async()=>{
+ const src=load('browser-registration.js');
+ const adapter=await import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'));
+ const key=new Uint8Array(65),code='A'.repeat(43);
+ let revokes=0;
+ const sub={endpoint:'https://web.push.apple.com/synthetic',options:{applicationServerKey:key.buffer},
+   toJSON:()=>({endpoint:'https://web.push.apple.com/synthetic',keys:{p256dh:'synthetic',auth:'synthetic'}}),
+   unsubscribe:async()=>{revokes++;return true;}};
+ const manager={subscribe:async()=>sub,getSubscription:async()=>sub};
+ await assert.rejects(adapter.register({manager,key,code,permission:'granted',fetcher:async()=>new Response('{}',{status:409})}),/BACKEND_409/);
+ await assert.rejects(adapter.register({manager,key,code,permission:'granted',fetcher:async()=>{throw Error('NETWORK')}}),/NETWORK/);
+ assert.equal(revokes,0);
+ const calls=[];
+ const fetcher=async(url,opts)=>{calls.push(url.split('/').pop());
+  assert.equal(JSON.parse(opts.body).code,code);
+  return new Response(JSON.stringify(url.endsWith('/repair')?{repaired:true}:
+   {deviceRegistered:true,deviceMatches:true,tests:{first:'accepted',second:'accepted',third:'accepted'},deliveryConfirmed:false}));};
+ assert.deepEqual(await adapter.recoverSubscription({manager,key,code,permission:'granted',fetcher}),{repaired:true,deviceMatches:true,deliveryConfirmed:false});
+ assert.deepEqual(calls,['repair','inspect']);assert.equal(revokes,0);
+});
