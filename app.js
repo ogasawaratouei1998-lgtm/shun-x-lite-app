@@ -1,4 +1,4 @@
-import {canTest} from './model.js?v=29';
+import {canTest} from './model.js?v=30';
 const $=id=>document.getElementById(id);
 const pages=['home','approvals','settings'];
 function page(name){
@@ -9,6 +9,7 @@ function page(name){
   else b.removeAttribute('aria-current');
  }
  if(name==='approvals')$('alerts-summary').hidden=true;
+ if(name==='home')$('purchase-alert').hidden=true;
  window.scrollTo?.({top:0,behavior:'auto'});
 }
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>page(b.dataset.page)));
@@ -19,7 +20,9 @@ function openAlert(){
  banner.textContent='重要通知から開きました。個別の分析詳細はこの公開画面には表示されません。';
  banner.hidden=false;
 }
+function openPurchaseAlert(){page('home');$('purchase-alert').hidden=false;}
 function openMaterialAlertSection(){
+ if(window.location?.hash==='#purchase'){openPurchaseAlert();return;}
  if(window.location?.hash==='#approvals')page('approvals');
  else if(window.location?.hash==='#alerts')openAlert();
 }
@@ -28,10 +31,11 @@ if('serviceWorker' in navigator){
  navigator.serviceWorker.addEventListener?.('message',event=>{
   if(event.data?.type==='SHUNX_OPEN_APPROVALS')page('approvals');
   if(event.data?.type==='SHUNX_OPEN_ALERTS')openAlert();
+  if(event.data?.type==='SHUNX_OPEN_PURCHASE')openPurchaseAlert();
  });
 }
 openMaterialAlertSection();
-$('mode').textContent='進捗表示';
+$('mode').textContent='本人専用案内';
 let registration;
 const supported=window.isSecureContext&&'serviceWorker' in navigator&&'Notification' in window;
 // Binary attention marker, not a fabricated unread count. Never clear on startup

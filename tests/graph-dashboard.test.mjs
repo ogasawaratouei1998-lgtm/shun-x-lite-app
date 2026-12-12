@@ -3,11 +3,11 @@ const load=n=>readFileSync(new URL('../'+n,import.meta.url),'utf8');
 const data=()=>JSON.parse(load('public-progress.json'));
 test('three main features, unique IDs, no synthetic chart or private data',()=>{
  const h=load('index.html'),s=load('style.css');
- for(const id of ['live-progress','completion-meter','improvement-current','progress-status'])assert.ok(h.includes('id="'+id+'"'));
+ for(const id of ['purchase-alert','home','approvals','settings'])assert.ok(h.includes('id="'+id+'"'));
  assert.doesNotMatch(h,/id="graph-demo"/);
  const ids=[...h.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);assert.equal(new Set(ids).size,ids.length);
  for(const match of h.matchAll(/aria-(?:labelledby|controls)="([^"]+)"/g))for(const id of match[1].split(/\s+/))assert.ok(ids.includes(id),id);
- assert.match(s,/color-scheme:light/);assert.match(h,/銘柄選別・分析の進捗/);assert.doesNotMatch(h,/米国市場/);
+ assert.match(s,/color-scheme:light/);assert.match(h,/購入検討候補/);assert.doesNotMatch(h,/米国市場/);
 });
 test('real aggregate schema rejects extra data, fabricated stages and future times',()=>{
  const d=data(),now=Date.parse(d.observed_at);
@@ -23,9 +23,9 @@ test('offline shell excludes the live aggregate, version and private API',async(
  const self={location:{origin:new URL(home).origin},registration:{scope:home},addEventListener:(k,f)=>handlers[k]=f};
  vm.runInNewContext(load('sw.js'),{self,URL,Set,Promise,Response,fetch:async()=>{throw Error('offline')},caches:{open:async key=>{opened.push(key);return {match:async x=>{lookups.push(x);return 'cached-shell'}}}}});
  const run=async(url,mode='navigate')=>{let p;handlers.fetch({request:{url,method:'GET',mode},respondWith:x=>p=x});return p?await p:undefined};
- assert.equal(await run(home+'?app=v29'),'cached-shell');assert.deepEqual(lookups,[home]);assert.deepEqual(opened,['shunx-pages-preview-v29']);
+ assert.equal(await run(home+'?app=v30'),'cached-shell');assert.deepEqual(lookups,[home]);assert.deepEqual(opened,['shunx-pages-preview-v30']);
  for(const path of ['version.json?check=1','public-progress.json?check=1','api/private','?secret=1'])assert.equal(await run(home+path,'cors'),undefined);
- assert.match(load('sw.js'),/progress\.mjs\?v=29/);assert.match(load('app.js'),/model\.js\?v=29/);
+ assert.doesNotMatch(load('sw.js'),/progress\.mjs\?v=30/);assert.doesNotMatch(load('index.html'),/progress\.mjs|id="live-progress"|id="completion-meter"/);assert.match(load('app.js'),/model\.js\?v=30/);
 });
 
 test('progress refresh retains newer verified session data on rollback or conflicting same timestamp',async()=>{
