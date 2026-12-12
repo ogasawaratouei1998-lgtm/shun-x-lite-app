@@ -1,10 +1,11 @@
 // Public SHUN-X Lite PWA: only a generic material-alert banner, never confidential research.
-const CACHE='shunx-pages-preview-v29';
+const CACHE='shunx-pages-preview-v30';
 const SHELL=['./','./index.html','./style.css?v=29','./app.js?v=29','./boot.js?v=29','./local-pin.js?v=29','./model.js?v=29','./progress.mjs?v=29','./enrollment.js?v=29','./browser-registration.js?v=29','./manifest.webmanifest','./icon.svg','./icon-180.png','./icon-180.png?v=29'];
 const APP_HOME='https://ogasawaratouei1998-lgtm.github.io/shun-x-lite-app/';
 const MATERIAL_TAG='shunx-material-alert-v1';
 const VALUED_TAG='shunx-formal-valued-v1';
 const APPROVAL_TAG='shunx-improvement-approval-v1';
+const PURCHASE_TAG='shunx-purchase-watch-v1';
 const TEST_TAGS=new Set(['shunx-remote-connectivity-v2','shunx-remote-connectivity-v3']);
 
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting())));
@@ -34,6 +35,13 @@ self.addEventListener('push',event=>{
  let p;try{p=event.data?.json();}catch{return;}
  const n=p?.notification;
  if(p?.web_push===8030&&n?.title==='SHUN-X Lite'&&n?.navigate===APP_HOME&&n?.silent===false){
+  if(n.tag===PURCHASE_TAG){
+   event.waitUntil(showWithBadge('SHUN-X Lite',{
+    body:'10万円以内の購入検討候補があります。本人専用GitHubリサーチをご確認ください。',
+    tag:PURCHASE_TAG,renotify:false,data:{path:'./#purchase',kind:'PURCHASE_REVIEW_CANDIDATE'}
+   }));
+   return;
+  }
   if(n.tag===APPROVAL_TAG){
    event.waitUntil(showWithBadge('SHUN-X Lite',{
     body:'確認が必要な改善案があります。アプリで内容をご確認ください。',
@@ -83,8 +91,9 @@ self.addEventListener('notificationclick',event=>{
   const valued=event.notification.tag===VALUED_TAG;
   const material=event.notification.tag===MATERIAL_TAG;
   const approval=event.notification.tag===APPROVAL_TAG;
-  const url=new URL(approval?'./#approvals':material?'./#alerts':'./',self.registration.scope).href;
-  const instruction=approval?'SHUNX_OPEN_APPROVALS':'SHUNX_OPEN_ALERTS';
+  const purchase=event.notification.tag===PURCHASE_TAG;
+  const url=new URL(purchase?'./#purchase':approval?'./#approvals':material?'./#alerts':'./',self.registration.scope).href;
+  const instruction=purchase?'SHUNX_OPEN_PURCHASE':approval?'SHUNX_OPEN_APPROVALS':'SHUNX_OPEN_ALERTS';
   const clients=await self.clients.matchAll({type:'window',includeUncontrolled:true});
   const client=clients.find(c=>c.url.startsWith(self.registration.scope));
   if(client){
@@ -92,7 +101,7 @@ self.addEventListener('notificationclick',event=>{
     // The public shell has no authenticated valuation viewer. Open only
     // its existing home, without bypassing the local PIN or showing details.
     try{if(typeof client.navigate==='function')await client.navigate(url);}catch{}
-   }else if(material||approval){
+   }else if(material||approval||purchase){
     // Prefer navigation so the installed app opens the alert section after PIN unlock.
     try{
      if(typeof client.navigate!=='function'||!await client.navigate(url)){
