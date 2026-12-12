@@ -177,3 +177,6 @@ main{padding-left:14px;padding-right:14px}.topbar{border-color:#d9e5ef}.brand-ic
 #progress-freshness{margin:6px 0 14px}
 #progress-refresh{min-height:44px}
 .stage-meter-label b{white-space:nowrap}
+
+/* V30 purchase research surface. */
+.research-hero{background:linear-gradient(145deg,#122740,#164b66);border-radius:24px;padding:24px;color:#fff;box-shadow:0 12px 30px #14263d24;margin:14px 0 16px}.research-hero .eyebrow{color:#bde4e7}.research-hero h3{font-size:18px;color:#d9ecf1;margin:12px 0}.research-hero h3 strong{display:block;font-size:clamp(1.85rem,8vw,2.7rem);line-height:1.2;letter-spacing:-.04em;color:#fff}.research-hero p,.research-hero .data-note{color:#d9e8ef;font-size:.875rem}.research-action{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;color:#12344c;font-size:1rem;font-weight:750;border-radius:14px;padding:16px;min-height:52px;margin:20px 0 12px;text-decoration:none}.research-action:focus-visible{outline:3px solid #eac580}.research-method>div{display:flex;align-items:center;gap:12px;min-height:48px;border-top:1px solid var(--line);font-size:.95rem}.research-method>div b{color:var(--gold);font-variant-numeric:tabular-nums}.research-method .data-note{margin-top:12px}#purchase-alert{border-color:#aedbce;background:#e9f7f2;color:#18594b}
