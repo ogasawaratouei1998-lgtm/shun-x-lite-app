@@ -10,7 +10,7 @@ function fixture({hasClient=true,canNavigate=true,badge='supported'}={}){
  const handlers={},shown=[],windows=[],navigations=[],messages=[],badges=[];
  let focuses=0;
  const client={
-  url:ROOT+'?app=v29',
+  url:ROOT+'?app=v30',
   async navigate(url){if(!canNavigate)throw Error('NAVIGATION_BLOCKED');navigations.push(url);return this;},
   async focus(){focuses++;return this;},
   postMessage(v){messages.push(v);}
@@ -171,3 +171,5 @@ test('known visible remote notifications set a binary badge; unknown ones do not
 test('badge failure or unsupported API cannot suppress an accepted visible notification',async()=>{
  for(const badge of ['unsupported','reject']){const f=fixture({badge});await f.push(material());assert.equal(f.shown.length,1);}
 });
+
+test('purchase review uses fixed generic text, badge, and private-safe home route',async()=>{const f=fixture();await f.push(material({tag:'shunx-purchase-watch-v1',body:'private ticker and quote'}));assert.equal(f.shown.length,1);assert.equal(f.shown[0].options.data.kind,'PURCHASE_REVIEW_CANDIDATE');assert.match(f.shown[0].options.body,/10万円以内の購入検討候補/);assert.doesNotMatch(f.shown[0].options.body,/private ticker/);assert.deepEqual(f.badges,[1]);await f.click({tag:'shunx-purchase-watch-v1'});assert.deepEqual(f.navigations,[ROOT+'#purchase']);const cold=fixture({hasClient:false});await cold.click({tag:'shunx-purchase-watch-v1'});assert.deepEqual(cold.windows,[ROOT+'#purchase']);const blocked=fixture({canNavigate:false});await blocked.click({tag:'shunx-purchase-watch-v1'});assert.equal(blocked.messages[0].type,'SHUNX_OPEN_PURCHASE');});
