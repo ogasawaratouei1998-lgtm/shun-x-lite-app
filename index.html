@@ -11,12 +11,13 @@
 <title>SHUN-X | 銘柄リサーチ</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
-<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=30">
-<link rel="stylesheet" href="./style.css?v=30">
-<script defer src="./boot.js?v=30"></script>
-<script type="module" src="./local-pin.js?v=30"></script>
-<script type="module" src="./app.js?v=30"></script>
-<script type="module" src="./enrollment.js?v=30"></script>
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=31">
+<link rel="stylesheet" href="./style.css?v=31">
+<script defer src="./boot.js?v=31"></script>
+<script type="module" src="./local-pin.js?v=31"></script>
+<script type="module" src="./app.js?v=31"></script>
+<script type="module" src="./enrollment.js?v=31"></script>
+<script type="module" src="./research-status.mjs?v=31"></script>
 
 </head>
 <body class="local-lock-shell">
@@ -45,7 +46,7 @@
  <span class="pill" id="mode">プレビュー</span>
 </header>
 <p class="banner" id="notice" role="status">ニュースと企業情報から購入検討候補を探します。個別銘柄の評価・株価は非公開です。</p>
-<div class="update-row"><div class="update-summary"><span id="app-version">アプリ版：v30</span><span id="update-status" role="status" aria-live="polite" data-state="checking">配信情報を確認中…</span></div><button id="reload-app" type="button">最新版を確認</button></div>
+<div class="update-row"><div class="update-summary"><span id="app-version">アプリ版：v31</span><span id="update-status" role="status" aria-live="polite" data-state="checking">配信情報を確認中…</span></div><button id="reload-app" type="button">最新版を確認</button></div>
 
 <section id="home" aria-labelledby="home-title">
  <div class="page-intro"><span class="eyebrow">RESEARCH WATCH</span><h2 id="home-title">購入検討候補</h2><p>ニュースとZENITHの情報から、日本株の調査候補を絞り込みます。</p></div>
@@ -54,7 +55,15 @@
   <span class="eyebrow">LOT BUDGET</span><h3>1単元 <strong>10万円以内</strong></h3>
   <p>最新の候補・株価・判断根拠は、本人認証が必要なリサーチで確認します。</p>
   <a class="research-action" href="https://github.com/ogasawaratouei1998-lgtm/shun-x-lite/actions" target="_blank" rel="noopener noreferrer">本人専用リサーチを開く <span aria-hidden="true">↗</span></a>
-  <p class="data-note">候補がない場合は通知しません。この画面では件数や最新の実行結果を取得しません。通知は購入指示ではありません。</p>
+  <p class="data-note">候補がない場合は通知しません。個別の銘柄・価格・判断根拠は本人専用リサーチで確認してください。通知は購入指示ではありません。</p>
+ </article>
+ <article class="panel" aria-labelledby="research-status-title">
+  <h3 id="research-status-title">最新の情報収集・分析状態</h3>
+  <p id="research-status" role="status" aria-live="polite">ロック解除後に登録済み端末の状態を確認します。</p>
+  <p id="research-times" class="data-note"></p>
+  <p id="research-candidate-state" class="data-note"></p>
+  <button type="button" id="research-refresh">最新の分析状態を確認</button>
+  <p class="data-note">4時間周期の定期処理。5時間を超える場合は遅延・未更新として表示します。表示は前回の分析時点の状態であり、現在の購入条件や通知到達を保証しません。</p>
  </article>
  <article class="panel research-method"><h3>候補の確認ポイント</h3><div><b>01</b><span>ニュースの材料・反証</span></div><div><b>02</b><span>企業の収益性・成長性・業績予想</span></div><div><b>03</b><span>株価・単元予算・リスク</span></div><p class="data-note">実際の約定価格や手数料、将来の収益は保証されません。</p></article>
  <button class="function-card" type="button" data-page-link="approvals"><span class="eyebrow">OWNER REVIEW</span><strong>重要通知を確認</strong><span>本人確認が必要な変更へ ›</span></button>
@@ -67,7 +76,7 @@
  <article class="panel"><h3>確認手順</h3><p>通知を受信 → 改修提案を開く → 検証結果・費用・リスク・復帰方法を確認 → GitHubで手動承認。</p><p class="data-note">通知のタップによって承認・実行されることはありません。</p></article>
  <button type="button" data-page-link="home">候補へ戻る</button>
 </section>
-<section id="settings" hidden aria-labelledby="settings-title"><div class="page-intro"><span class="eyebrow">DEVICE & NOTIFICATION</span><h2 id="settings-title">通知・端末設定</h2><p>通知の実機確認機能を維持しています。既存の登録をむやみに解除・再登録しないでください。</p></div><div class="panel"><h3>遠隔通知・端末登録</h3><p>通知サーバーの受付状態は「通知サーバーの状態を確認」で確かめてください。登録済みの端末は再登録する必要はありません。</p><p class="step-label">手順1：通知を許可</p><p id="push-status" role="status">通知の許可状況を確認中です。</p><button type="button" id="enable">通知の許可を確認</button><p class="step-label">手順2：サーバーの接続と登録コード</p><p id="enroll-status" role="status">通知登録 v30：読み込み中。ボタンが有効にならない場合はアプリを終了して再起動してください。</p><p id="enroll-guidance" role="status">準備状況を確認しています。</p><button type="button" id="push-prepare">通知サーバーの状態を確認</button><label for="pairing-code">初回端末登録用コード（登録済みなら不要）</label><input id="pairing-code" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="43" disabled><button type="button" id="push-enroll">この端末を登録</button><p class="step-label">手順3：通知の受信環境を診断・購読を復旧（送信なし）</p><button type="button" id="push-diagnose">このiPhoneの通知機能を確認する</button><p id="diagnose-status" role="status" aria-live="polite">端末の購読状態を起動時・復帰時に確認します。遠隔通知は送信しません。</p><p>診断で「有効なプッシュ購読を確認できません」と出た場合は、手順2の初回端末登録用コード欄に43文字のコードを入力し、「このiPhoneの購読を復旧する」を押してください。既存のサーバー登録を登録コードで更新し、その場で登録の一致まで確認します。復旧成功後は照合のためのコード再入力は不要です。遠隔通知は送信しません。</p><button type="button" id="push-repair">このiPhoneの購読を復旧する（送信なし）</button><p class="step-label">手順4：復旧後の端末照合と第3回遠隔表示テスト</p><p>旧アプリ試験と管理者による遠隔試験の受付履歴を分けて照合できます。受付はiPhone表示やバッジ表示の証明ではありません。旧第3回テストは、必要な場合のみ端末照合後に実施できます。下の専用入力欄に43文字のコードを入力してください。自動送信・自動再送はありません。</p><label for="remote-code">遠隔通知テスト用コード（43文字）</label><input id="remote-code" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="43"><button type="button" id="push-inspect">端末登録・遠隔試験履歴を照合（送信なし）</button><p id="inspect-status" role="status" aria-live="polite">登録照合は未実施です。復旧後に43文字の遠隔テスト用コードを入力して押してください。通知は送信しません。</p><button type="button" id="push-remote-test">復旧後の遠隔通知を1回テストする</button><p id="remote-test-status" role="status" aria-live="polite">ここに遠隔テストの操作結果が表示されます。まだ送信していません。</p><button type="button" id="push-remove">端末登録を解除</button><p class="muted">遠隔通知テストは明示的に「復旧後の遠隔通知を1回テストする」を押したときだけ実施します。通知許可は手順1で確認してください。登録コードは保存しません。購読情報はブラウザーの通知機能で管理し、アプリ独自の保存は行いません。</p></div><div class="panel"><h3>iPhoneに追加</h3><p>HTTPSで配信後、Safariの共有メニューから「ホーム画面に追加」。追加したアプリで通知設定を行います。</p></div><div class="panel"><h3>端末内テスト（任意）</h3><button id="test" disabled>端末内テスト通知</button><p class="muted">端末内テストはボタン操作時のみ。サーバーからの配信ではありません。</p><h3>アイコンバッジ</h3><p>赤い「1」は未確認の通知があることを示す目印です。通知件数ではありません。通知内容を確認した後にバッジを消去してください。アプリを開いただけでは消去しません。</p><button type="button" id="badge-test" disabled>バッジ表示を確認（送信なし）</button><button type="button" id="badge-clear" disabled>確認済み：バッジを消去</button><p id="badge-status" role="status" aria-live="polite">バッジはiPhoneの通知設定にも依存します。操作は端末内だけで行います。</p></div><div class="panel"><h3>非公開データ保護</h3><p>この公開画面は本人専用リサーチへの案内と通知登録専用です。個別の分析結果は表示しません。</p></div></section>
+<section id="settings" hidden aria-labelledby="settings-title"><div class="page-intro"><span class="eyebrow">DEVICE & NOTIFICATION</span><h2 id="settings-title">通知・端末設定</h2><p>通知の実機確認機能を維持しています。既存の登録をむやみに解除・再登録しないでください。</p></div><div class="panel"><h3>遠隔通知・端末登録</h3><p>通知サーバーの受付状態は「通知サーバーの状態を確認」で確かめてください。登録済みの端末は再登録する必要はありません。</p><p class="step-label">手順1：通知を許可</p><p id="push-status" role="status">通知の許可状況を確認中です。</p><button type="button" id="enable">通知の許可を確認</button><p class="step-label">手順2：サーバーの接続と登録コード</p><p id="enroll-status" role="status">通知登録 v31：読み込み中。ボタンが有効にならない場合はアプリを終了して再起動してください。</p><p id="enroll-guidance" role="status">準備状況を確認しています。</p><button type="button" id="push-prepare">通知サーバーの状態を確認</button><label for="pairing-code">初回端末登録用コード（登録済みなら不要）</label><input id="pairing-code" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="43" disabled><button type="button" id="push-enroll">この端末を登録</button><p class="step-label">手順3：通知の受信環境を診断・購読を復旧（送信なし）</p><button type="button" id="push-diagnose">このiPhoneの通知機能を確認する</button><p id="diagnose-status" role="status" aria-live="polite">端末の購読状態を起動時・復帰時に確認します。遠隔通知は送信しません。</p><p>診断で「有効なプッシュ購読を確認できません」と出た場合は、手順2の初回端末登録用コード欄に43文字のコードを入力し、「このiPhoneの購読を復旧する」を押してください。既存のサーバー登録を登録コードで更新し、その場で登録の一致まで確認します。復旧成功後は照合のためのコード再入力は不要です。遠隔通知は送信しません。</p><button type="button" id="push-repair">このiPhoneの購読を復旧する（送信なし）</button><p class="step-label">手順4：復旧後の端末照合と第3回遠隔表示テスト</p><p>旧アプリ試験と管理者による遠隔試験の受付履歴を分けて照合できます。受付はiPhone表示やバッジ表示の証明ではありません。旧第3回テストは、必要な場合のみ端末照合後に実施できます。下の専用入力欄に43文字のコードを入力してください。自動送信・自動再送はありません。</p><label for="remote-code">遠隔通知テスト用コード（43文字）</label><input id="remote-code" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="43"><button type="button" id="push-inspect">端末登録・遠隔試験履歴を照合（送信なし）</button><p id="inspect-status" role="status" aria-live="polite">登録照合は未実施です。復旧後に43文字の遠隔テスト用コードを入力して押してください。通知は送信しません。</p><button type="button" id="push-remote-test">復旧後の遠隔通知を1回テストする</button><p id="remote-test-status" role="status" aria-live="polite">ここに遠隔テストの操作結果が表示されます。まだ送信していません。</p><button type="button" id="push-remove">端末登録を解除</button><p class="muted">遠隔通知テストは明示的に「復旧後の遠隔通知を1回テストする」を押したときだけ実施します。通知許可は手順1で確認してください。登録コードは保存しません。購読情報はブラウザーの通知機能で管理し、アプリ独自の保存は行いません。</p></div><div class="panel"><h3>iPhoneに追加</h3><p>HTTPSで配信後、Safariの共有メニューから「ホーム画面に追加」。追加したアプリで通知設定を行います。</p></div><div class="panel"><h3>端末内テスト（任意）</h3><button id="test" disabled>端末内テスト通知</button><p class="muted">端末内テストはボタン操作時のみ。サーバーからの配信ではありません。</p><h3>アイコンバッジ</h3><p>赤い「1」は未確認の通知があることを示す目印です。通知件数ではありません。通知内容を確認した後にバッジを消去してください。アプリを開いただけでは消去しません。</p><button type="button" id="badge-test" disabled>バッジ表示を確認（送信なし）</button><button type="button" id="badge-clear" disabled>確認済み：バッジを消去</button><p id="badge-status" role="status" aria-live="polite">バッジはiPhoneの通知設定にも依存します。操作は端末内だけで行います。</p></div><div class="panel"><h3>非公開データ保護</h3><p>この公開画面は本人専用リサーチへの案内と通知登録専用です。個別の分析結果は表示しません。</p></div></section>
 </main>
 <nav class="bottom-nav" aria-label="メインメニュー">
  <button type="button" data-page="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V23h-7v-7h-4v7H3z"/></svg><span>購入候補</span></button>
