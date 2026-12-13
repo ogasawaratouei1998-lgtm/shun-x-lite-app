@@ -82,7 +82,7 @@ export function mount(doc,win,nav,{reader=requestStatus,clock=()=>Date.now()}={}
  button.addEventListener('click',()=>refresh(true));
  win.addEventListener('shunx-local-screen-unlocked',()=>refresh(true));
  win.addEventListener('focus',()=>refresh());
- doc.addEventListener('visibilitychange',()=>{if(doc.visibilityState==='visible')refresh();});
+ doc.addEventListener('visibilitychange',()=>{if(doc.visibilityState==='visible')return refresh();});
  win.setInterval?.(()=>{if(unlocked()&&latest&&!busy&&doc.visibilityState==='visible')paint(statusMessage(latest,clock(),failed));},60000);
  if(unlocked())void refresh(true);
  return {refresh};
