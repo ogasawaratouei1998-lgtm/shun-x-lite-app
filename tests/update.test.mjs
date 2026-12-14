@@ -77,8 +77,8 @@ test('remote push receiver, install scope, CSP and uncached version endpoint are
  assert.deepEqual(metadata,{app:'shun-x-lite-app',version:32});
  assert.match(html,/id="update-status"/);
  assert.match(html,/connect-src 'self' https:\/\/kdvkbkdfnrwvrbugpnaq\.supabase\.co\/functions\/v1\/shunx-push\//);
- assert.match(html,/enrollment\.js\?v=31/);
- assert.match(sw,/shunx-pages-preview-v33/);
+ assert.match(html,/enrollment\.js\?v=32/);
+ assert.match(sw,/shunx-pages-preview-v32/);
  assert.doesNotMatch(sw,/SHELL=\[[^\]]*version\.json/);
  assert.match(sw,/web_push===8030/);assert.match(sw,/REMOTE_CONNECTIVITY_TEST/);
  assert.equal(manifest.id,'./');assert.equal(manifest.start_url,'./');assert.equal(manifest.scope,'./');
