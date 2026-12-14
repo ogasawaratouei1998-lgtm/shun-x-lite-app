@@ -23,13 +23,13 @@ test('offline shell excludes the live aggregate, version and private API',async(
  const self={location:{origin:new URL(home).origin},registration:{scope:home},addEventListener:(k,f)=>handlers[k]=f};
  vm.runInNewContext(load('sw.js'),{self,URL,Set,Promise,Response,fetch:async()=>{throw Error('offline')},caches:{open:async key=>{opened.push(key);return {match:async x=>{lookups.push(x);return 'cached-shell'}}}}});
  const run=async(url,mode='navigate')=>{let p;handlers.fetch({request:{url,method:'GET',mode},respondWith:x=>p=x});return p?await p:undefined};
- assert.equal(await run(home+'?app=v32'),'cached-shell');assert.deepEqual(lookups,[home]);assert.deepEqual(opened,['shunx-pages-preview-v32']);
+ assert.equal(await run(home+'?app=v33'),'cached-shell');assert.deepEqual(lookups,[home]);assert.deepEqual(opened,['shunx-pages-preview-v33']);
  for(const path of ['version.json?check=1','public-progress.json?check=1','api/private','?secret=1'])assert.equal(await run(home+path,'cors'),undefined);
- assert.doesNotMatch(load('sw.js'),/progress\.mjs\?v=31/);assert.doesNotMatch(load('index.html'),/progress\.mjs|id="live-progress"|id="completion-meter"/);assert.match(load('app.js'),/model\.js\?v=31/);
+ assert.match(load('sw.js'),/progress\.mjs\?v=33/);assert.match(load('index.html'),/progress\.mjs\?v=33/);assert.match(load('index.html'),/id="live-progress"/);assert.match(load('index.html'),/id="completion-meter"/);assert.match(load('app.js'),/model\.js\?v=31/);
 });
 
 test('progress refresh retains newer verified session data on rollback or conflicting same timestamp',async()=>{
- const ids=['progress-status','progress-freshness','live-progress','completion-checklist','completion-meter','completion-summary','improvement-current','progress-refresh'];
+ const ids=['completion-percent','progress-status','progress-freshness','live-progress','completion-checklist','completion-meter','completion-summary','improvement-current','progress-refresh'];
  const make=()=>({dataset:{},children:[],callbacks:{},hidden:false,textContent:'',append(...a){this.children.push(...a)},replaceChildren(){this.children=[]},setAttribute(){},removeAttribute(){},addEventListener(k,f){this.callbacks[k]=f}});
  const elements=Object.fromEntries(ids.map(id=>[id,make()]));
  const d=data();d.observed_at=new Date(Date.now()-1000).toISOString();
@@ -51,3 +51,5 @@ test('progress refresh retains newer verified session data on rollback or confli
  await elements['progress-refresh'].callbacks.click();
  assert.equal(elements['progress-status'].dataset.state,'published');
 });
+
+test('visual progress ring uses only the verified six-step aggregate and labels stale data',()=>{const h=load('index.html'),s=load('style.css'),p=load('progress.mjs'),d=data();assert.match(h,/SHUN-Xの完成度/);assert.match(h,/id="completion-percent"/);assert.match(s,/\.progress-ring-value/);assert.match(p,/stroke-dasharray/);const v=validateProgress(d,Date.parse(d.observed_at));assert.equal(v.checks.filter(Boolean).length,1);assert.equal(v.counts.research,4);assert.equal(v.counts.annual,4);assert.equal(v.counts.valued,0);assert.equal(v.stale,false);});
