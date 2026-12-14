@@ -25,7 +25,7 @@ test('offline shell excludes the live aggregate, version and private API',async(
  const run=async(url,mode='navigate')=>{let p;handlers.fetch({request:{url,method:'GET',mode},respondWith:x=>p=x});return p?await p:undefined};
  assert.equal(await run(home+'?app=v33'),'cached-shell');assert.deepEqual(lookups,[home]);assert.deepEqual(opened,['shunx-pages-preview-v33']);
  for(const path of ['version.json?check=1','public-progress.json?check=1','api/private','?secret=1'])assert.equal(await run(home+path,'cors'),undefined);
- assert.match(load('sw.js'),/progress\.mjs\?v=33/);assert.match(load('index.html'),/progress\.mjs\?v=33/);assert.match(load('index.html'),/id="completion-meter"/);assert.match(load('app.js'),/model\.js\?v=31/);
+ assert.match(load('sw.js'),/progress\.mjs\?v=33/);assert.doesNotMatch(load('index.html'),/progress\.mjs|id="live-progress"|id="completion-meter"/);assert.match(load('app.js'),/model\.js\?v=31/);
 });
 
 test('progress refresh retains newer verified session data on rollback or conflicting same timestamp',async()=>{
@@ -52,12 +52,4 @@ test('progress refresh retains newer verified session data on rollback or confli
  assert.equal(elements['progress-status'].dataset.state,'published');
 });
 
-test('visual progress ring uses only the verified six-step aggregate and labels stale data',()=>{
- const h=load('index.html'),s=load('style.css'),p=load('progress.mjs'),d=data();
- assert.match(h,/SHUN-Xの完成度/);assert.match(h,/id="completion-percent"/);
- assert.match(s,/\.progress-ring-value/);assert.match(p,/stroke-dasharray/);
- const v=validateProgress(d,Date.parse(d.observed_at));
- assert.equal(v.checks.filter(Boolean).length,1);
- assert.equal(v.counts.research,4);assert.equal(v.counts.annual,4);assert.equal(v.counts.valued,0);
- assert.ok(v.stale===false);
-});
+test('visual progress ring uses only the verified six-step aggregate and labels stale data',()=>{const h=load('index.html'),s=load('style.css'),p=load('progress.mjs'),d=data();assert.match(h,/SHUN-Xの完成度/);assert.match(h,/id="completion-percent"/);assert.match(s,/\.progress-ring-value/);assert.match(p,/stroke-dasharray/);const v=validateProgress(d,Date.parse(d.observed_at));assert.equal(v.checks.filter(Boolean).length,1);assert.equal(v.counts.research,4);assert.equal(v.counts.annual,4);assert.equal(v.counts.valued,0);assert.equal(v.stale,false);});
