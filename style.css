@@ -180,3 +180,40 @@ main{padding-left:14px;padding-right:14px}.topbar{border-color:#d9e5ef}.brand-ic
 
 /* V30 purchase research surface. */
 .research-hero{background:linear-gradient(145deg,#122740,#164b66);border-radius:24px;padding:24px;color:#fff;box-shadow:0 12px 30px #14263d24;margin:14px 0 16px}.research-hero .eyebrow{color:#bde4e7}.research-hero h3{font-size:18px;color:#d9ecf1;margin:12px 0}.research-hero h3 strong{display:block;font-size:clamp(1.85rem,8vw,2.7rem);line-height:1.2;letter-spacing:-.04em;color:#fff}.research-hero p,.research-hero .data-note{color:#d9e8ef;font-size:.875rem}.research-action{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;color:#12344c;font-size:1rem;font-weight:750;border-radius:14px;padding:16px;min-height:52px;margin:20px 0 12px;text-decoration:none}.research-action:focus-visible{outline:3px solid #eac580}.research-method>div{display:flex;align-items:center;gap:12px;min-height:48px;border-top:1px solid var(--line);font-size:.95rem}.research-method>div b{color:var(--gold);font-variant-numeric:tabular-nums}.research-method .data-note{margin-top:12px}#purchase-alert{border-color:#aedbce;background:#e9f7f2;color:#18594b}
+
+/* V32: simplify the home screen and make current state the first thing users read. */
+:root{color-scheme:light}
+#home .page-intro{margin:18px 0 14px}
+#home .page-intro h2{font-size:clamp(1.45rem,5vw,1.8rem);line-height:1.3;margin:5px 0 7px;color:#173652}
+#home .page-intro p{font-size:1rem;line-height:1.6;color:#45647e}
+.status-panel{background:#fff;border:1px solid #cfe0ed;border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 5px 18px #174c7609}
+.status-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.status-panel-heading h3{font-size:1.15rem;margin:4px 0 0;color:#173652}
+.status-caption{font-size:.72rem;color:#56718a;text-align:right}
+.status-primary{padding:13px 14px;margin:0 0 10px;border-radius:12px;background:#eaf4fb;border:1px solid #c9dfed;color:#173f5e;font-size:1rem;line-height:1.55;font-weight:750;overflow-wrap:anywhere}
+#research-status[data-state=stale],#research-status[data-state=fallback],#research-status[data-state=unavailable],#research-status[data-state=unauthorized]{background:#fff4e5;border-color:#e8c98c;color:#754505}
+#research-status[data-state=report_ready],#research-status[data-state=no_relevant_headlines]{background:#eaf7f1;border-color:#b9dfce;color:#155c4c}
+.status-times{white-space:pre-line;font-size:.82rem;line-height:1.65;color:#45647e;margin:8px 1px 12px}
+.candidate-result{border-top:1px solid #dbe7f0;padding:12px 1px 5px}
+.candidate-label{display:block;color:#56718a;font-size:.8rem;font-weight:700;margin-bottom:5px}
+.candidate-value{margin:0;color:#173652;font-size:1rem;line-height:1.55;font-weight:650}
+.status-refresh{width:100%;min-height:48px;margin-top:12px;background:#eaf4fb;border:1px solid #bcd7e9;color:#155d94;font-size:.95rem}
+.status-explainer{margin:12px 1px 0!important;font-size:.8rem!important;line-height:1.65!important;color:#56718a!important}
+.budget-card{border:1px solid #cfe0ed;background:linear-gradient(145deg,#f5fbff,#eaf5fb);border-radius:18px;padding:18px;margin:12px 0}
+.budget-card h3{font-size:1rem;color:#315a78;margin:6px 0 3px}
+.budget-card h3 strong{display:block;color:#173652;font-size:clamp(1.9rem,8vw,2.5rem);line-height:1.2;letter-spacing:-.04em}
+.budget-card>p{font-size:.88rem;line-height:1.65;color:#45647e}
+.budget-card .research-action{margin:14px 0 8px;min-height:50px;background:#1263a7;color:#fff;box-shadow:none}
+.budget-card .data-note{font-size:.78rem;color:#56718a}
+.research-method{background:#fff;border-color:#d5e4ef;padding:18px}
+.research-method h3{font-size:1.08rem;color:#173652;margin-bottom:8px}
+.research-method>div{min-height:50px;border-color:#dbe7f0;font-size:.96rem;color:#244760}
+.research-method>div b{color:#1263a7}
+#home .function-card{margin:12px 0;background:linear-gradient(120deg,#087f91,#1766b6);padding:16px 18px}
+#home .function-card strong{font-size:1.12rem}
+#home .function-card>span:last-child{font-size:.86rem}
+#home .data-note{font-size:.8rem;line-height:1.6}
+#home .banner{font-size:.9rem;line-height:1.6}
+@media(min-width:640px){.status-panel,.budget-card{padding:22px}}
+@media(max-width:380px){.status-caption{max-width:105px}.status-panel-heading{align-items:flex-start}.status-primary{font-size:.93rem}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
