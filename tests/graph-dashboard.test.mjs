@@ -25,7 +25,7 @@ test('offline shell excludes the live aggregate, version and private API',async(
  const run=async(url,mode='navigate')=>{let p;handlers.fetch({request:{url,method:'GET',mode},respondWith:x=>p=x});return p?await p:undefined};
  assert.equal(await run(home+'?app=v33'),'cached-shell');assert.deepEqual(lookups,[home]);assert.deepEqual(opened,['shunx-pages-preview-v33']);
  for(const path of ['version.json?check=1','public-progress.json?check=1','api/private','?secret=1'])assert.equal(await run(home+path,'cors'),undefined);
- assert.match(load('sw.js'),/progress\.mjs\?v=33/);assert.doesNotMatch(load('index.html'),/progress\.mjs|id="live-progress"|id="completion-meter"/);assert.match(load('app.js'),/model\.js\?v=31/);
+ assert.match(load('sw.js'),/progress\.mjs\?v=33/);assert.match(load('index.html'),/progress\.mjs\?v=33/);assert.match(load('index.html'),/id="live-progress"/);assert.match(load('index.html'),/id="completion-meter"/);assert.match(load('app.js'),/model\.js\?v=31/);
 });
 
 test('progress refresh retains newer verified session data on rollback or conflicting same timestamp',async()=>{
