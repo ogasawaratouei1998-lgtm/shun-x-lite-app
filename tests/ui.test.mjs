@@ -173,3 +173,13 @@ test('browser inspect accepts only known remote receipt states and keeps old res
   assert.deepEqual(result.remoteTests,expected);assert.equal(result.deliveryConfirmed,false);
  }
 });
+
+test('home screen explains the latest research state and separates unknown from no candidate',()=>{
+ const h=load('index.html');
+ assert.match(h,/<h2 id="home-title">今日のリサーチ状況<\/h2>/);
+ assert.match(h,/購入候補の判定/);
+ assert.match(h,/「候補なし」と「候補状態が未確認」は異なります/);
+ assert.match(h,/調査対象を絞るための予算条件/);
+ assert.match(h,/<span>ホーム<\/span>/);
+ assert.match(h,/<span>お知らせ<\/span>/);
+});
