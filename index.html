@@ -11,13 +11,13 @@
 <title>SHUN-X | 銘柄リサーチ</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
-<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=31">
-<link rel="stylesheet" href="./style.css?v=31">
-<script defer src="./boot.js?v=31"></script>
-<script type="module" src="./local-pin.js?v=31"></script>
-<script type="module" src="./app.js?v=31"></script>
-<script type="module" src="./enrollment.js?v=31"></script>
-<script type="module" src="./research-status.mjs?v=31"></script>
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=32">
+<link rel="stylesheet" href="./style.css?v=32">
+<script defer src="./boot.js?v=32"></script>
+<script type="module" src="./local-pin.js?v=32"></script>
+<script type="module" src="./app.js?v=32"></script>
+<script type="module" src="./enrollment.js?v=32"></script>
+<script type="module" src="./research-status.mjs?v=32"></script>
 
 </head>
 <body class="local-lock-shell">
@@ -46,27 +46,40 @@
  <span class="pill" id="mode">プレビュー</span>
 </header>
 <p class="banner" id="notice" role="status">ニュースと企業情報から購入検討候補を探します。個別銘柄の評価・株価は非公開です。</p>
-<div class="update-row"><div class="update-summary"><span id="app-version">アプリ版：v31</span><span id="update-status" role="status" aria-live="polite" data-state="checking">配信情報を確認中…</span></div><button id="reload-app" type="button">最新版を確認</button></div>
+<div class="update-row"><div class="update-summary"><span id="app-version">アプリ版：v32</span><span id="update-status" role="status" aria-live="polite" data-state="checking">配信情報を確認中…</span></div><button id="reload-app" type="button">最新版を確認</button></div>
 
 <section id="home" aria-labelledby="home-title">
- <div class="page-intro"><span class="eyebrow">RESEARCH WATCH</span><h2 id="home-title">購入検討候補</h2><p>ニュースとZENITHの情報から、日本株の調査候補を絞り込みます。</p></div>
+ <div class="page-intro">
+  <span class="eyebrow">RESEARCH WATCH</span>
+  <h2 id="home-title">今日のリサーチ状況</h2>
+  <p>SHUN-Xが収集・分析した情報の状態と、確認が必要な項目を表示します。</p>
+ </div>
  <p id="purchase-alert" class="banner" role="status" aria-live="polite" hidden>購入検討候補の通知から開きました。最新の本人専用リサーチを確認してください。</p>
- <article class="research-hero">
-  <span class="eyebrow">LOT BUDGET</span><h3>1単元 <strong>10万円以内</strong></h3>
-  <p>最新の候補・株価・判断根拠は、本人認証が必要なリサーチで確認します。</p>
+ <article class="panel status-panel" aria-labelledby="research-status-title">
+  <div class="status-panel-heading"><div><span class="eyebrow">SYSTEM STATUS</span><h3 id="research-status-title">最新の分析状況</h3></div><span class="status-caption">本人認証済み端末のみ</span></div>
+  <p id="research-status" class="status-primary" role="status" aria-live="polite">ロック解除後に登録済み端末の状態を確認します。</p>
+  <p id="research-times" class="status-times data-note"></p>
+  <div class="candidate-result">
+   <span class="candidate-label">購入候補の判定</span>
+   <p id="research-candidate-state" class="candidate-value data-note">最新の候補状態は未確認です。</p>
+  </div>
+  <button type="button" id="research-refresh" class="status-refresh">最新状態を確認</button>
+  <p class="status-explainer">この画面は直近の分析記録を表示します。更新が遅れている場合、候補の有無は確定できません。「候補なし」と「候補状態が未確認」は異なります。</p>
+ </article>
+ <article class="budget-card" aria-labelledby="budget-title">
+  <div><span class="eyebrow">調査条件</span><h3 id="budget-title">1単元 <strong>10万円以内</strong></h3></div>
+  <p>調査対象を絞るための予算条件です。現在の株価や購入推奨を示すものではありません。</p>
   <a class="research-action" href="https://github.com/ogasawaratouei1998-lgtm/shun-x-lite/actions" target="_blank" rel="noopener noreferrer">本人専用リサーチを開く <span aria-hidden="true">↗</span></a>
-  <p class="data-note">候補がない場合は通知しません。個別の銘柄・価格・判断根拠は本人専用リサーチで確認してください。通知は購入指示ではありません。</p>
+  <p class="data-note">個別銘柄・株価・判断根拠は、本人認証が必要なリサーチ内で確認してください。</p>
  </article>
- <article class="panel" aria-labelledby="research-status-title">
-  <h3 id="research-status-title">最新の情報収集・分析状態</h3>
-  <p id="research-status" role="status" aria-live="polite">ロック解除後に登録済み端末の状態を確認します。</p>
-  <p id="research-times" class="data-note"></p>
-  <p id="research-candidate-state" class="data-note"></p>
-  <button type="button" id="research-refresh">最新の分析状態を確認</button>
-  <p class="data-note">4時間周期の定期処理。5時間を超える場合は遅延・未更新として表示します。表示は前回の分析時点の状態であり、現在の購入条件や通知到達を保証しません。</p>
+ <article class="panel research-method" aria-labelledby="method-title">
+  <h3 id="method-title">分析で確認する3つの項目</h3>
+  <div><b>01</b><span>ニュースの材料と反証</span></div>
+  <div><b>02</b><span>企業の収益性・成長性・業績</span></div>
+  <div><b>03</b><span>株価・単元予算・リスク</span></div>
+  <p class="data-note">実際の約定価格・手数料・将来の収益は保証されません。</p>
  </article>
- <article class="panel research-method"><h3>候補の確認ポイント</h3><div><b>01</b><span>ニュースの材料・反証</span></div><div><b>02</b><span>企業の収益性・成長性・業績予想</span></div><div><b>03</b><span>株価・単元予算・リスク</span></div><p class="data-note">実際の約定価格や手数料、将来の収益は保証されません。</p></article>
- <button class="function-card" type="button" data-page-link="approvals"><span class="eyebrow">OWNER REVIEW</span><strong>重要通知を確認</strong><span>本人確認が必要な変更へ ›</span></button>
+ <button class="function-card" type="button" data-page-link="approvals"><span class="eyebrow">OWNER REVIEW</span><strong>運営からのお知らせ</strong><span>本人確認が必要な変更・重要事項を確認 ›</span></button>
 </section>
 <section id="approvals" hidden aria-labelledby="approval-title">
  <div class="page-intro"><span class="eyebrow">OWNER REVIEW</span><h2 id="approval-title">重要通知・承認確認</h2><p>重要な改善案の通知を確認し、GitHubで手作業で判断します。</p></div>
@@ -80,7 +93,7 @@
 </main>
 <nav class="bottom-nav" aria-label="メインメニュー">
  <button type="button" data-page="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V23h-7v-7h-4v7H3z"/></svg><span>購入候補</span></button>
- <button type="button" data-page="approvals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>重要通知</span></button>
+ <button type="button" data-page="approvals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>お知らせ</span></button>
  <button type="button" data-page="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M9.5 2h5l.6 2.4 2 1.1 2.3-.7 2.5 4.3-1.7 1.8v2.2l1.7 1.8-2.5 4.3-2.3-.7-2 1.1-.6 2.4h-5l-.6-2.4-2-1.1-2.3.7-2.5-4.3L5 13.1v-2.2L3.3 9.1l2.5-4.3 2.3.7 2-1.1z"/></svg><span>設定</span></button>
 </nav>
 </body></html>
