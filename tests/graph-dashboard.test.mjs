@@ -29,7 +29,7 @@ test('offline shell excludes the live aggregate, version and private API',async(
 });
 
 test('progress refresh retains newer verified session data on rollback or conflicting same timestamp',async()=>{
- const ids=['progress-status','progress-freshness','live-progress','completion-checklist','completion-meter','completion-summary','improvement-current','progress-refresh'];
+ const ids=['completion-percent','progress-status','progress-freshness','live-progress','completion-checklist','completion-meter','completion-summary','improvement-current','progress-refresh'];
  const make=()=>({dataset:{},children:[],callbacks:{},hidden:false,textContent:'',append(...a){this.children.push(...a)},replaceChildren(){this.children=[]},setAttribute(){},removeAttribute(){},addEventListener(k,f){this.callbacks[k]=f}});
  const elements=Object.fromEntries(ids.map(id=>[id,make()]));
  const d=data();d.observed_at=new Date(Date.now()-1000).toISOString();

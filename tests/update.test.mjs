@@ -41,7 +41,7 @@ test('startup checks current version online, no automatic reload or push changes
 });
 test('new server version displays update and installs only on explicit tap',async()=>{
  const s=await screen({server:34});
- assert.match(s.elements['update-status'].textContent,/新しいv33/);
+ assert.match(s.elements['update-status'].textContent,/新しいv34/);
  assert.equal(s.elements['update-status'].dataset.state,'available');
  assert.equal(s.workerUpdates(),0);assert.deepEqual(s.navigation,[]);
  await s.tap();
