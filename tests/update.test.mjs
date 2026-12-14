@@ -41,11 +41,11 @@ test('startup checks current version online, no automatic reload or push changes
 });
 test('new server version displays update and installs only on explicit tap',async()=>{
  const s=await screen({server:34});
- assert.match(s.elements['update-status'].textContent,/新しいv33/);
+ assert.match(s.elements['update-status'].textContent,/新しいv34/);
  assert.equal(s.elements['update-status'].dataset.state,'available');
  assert.equal(s.workerUpdates(),0);assert.deepEqual(s.navigation,[]);
  await s.tap();
- assert.equal(s.workerUpdates(),1);assert.deepEqual(s.navigation,['./?app=v33']);
+ assert.equal(s.workerUpdates(),1);assert.deepEqual(s.navigation,['./?app=v34']);
 });
 test('active pairing code defers updating without losing registration state',async()=>{
  const s=await screen({server:34,code:'A'.repeat(43)});
@@ -87,6 +87,6 @@ test('remote push receiver, install scope, CSP and uncached version endpoint are
 test('explicit update preserves notification and approval routes only',async()=>{
  for(const hash of ['#alerts','#approvals','#purchase','#unexpected']){
   const s=await screen({server:34,hash});await s.tap();
-  assert.deepEqual(s.navigation,['./?app=v33'+(hash==='#unexpected'?'':hash)]);
+  assert.deepEqual(s.navigation,['./?app=v34'+(hash==='#unexpected'?'':hash)]);
  }
 });
