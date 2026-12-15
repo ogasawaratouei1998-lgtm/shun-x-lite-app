@@ -12,13 +12,13 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=32">
-<link rel="stylesheet" href="./style.css?v=33">
-<script defer src="./boot.js?v=33"></script>
+<link rel="stylesheet" href="./style.css?v=34">
+<script defer src="./boot.js?v=34"></script>
 <script type="module" src="./local-pin.js?v=32"></script>
 <script type="module" src="./app.js?v=32"></script>
 <script type="module" src="./enrollment.js?v=32"></script>
 <script type="module" src="./research-status.mjs?v=32"></script>
-<script type="module" src="./progress.mjs?v=33"></script>
+<script type="module" src="./progress.mjs?v=34"></script>
 
 </head>
 <body class="local-lock-shell">
@@ -47,7 +47,7 @@
  <span class="pill" id="mode">プレビュー</span>
 </header>
 <p class="banner" id="notice" role="status">ニュースと企業情報から購入検討候補を探します。個別銘柄の評価・株価は非公開です。</p>
-<div class="update-row"><div class="update-summary"><span id="app-version">アプリ版：v33</span><span id="update-status" role="status" aria-live="polite" data-state="checking">配信情報を確認中…</span></div><button id="reload-app" type="button">最新版を確認</button></div>
+<div class="update-row"><div class="update-summary"><span id="app-version">アプリ版：v34</span><span id="update-status" role="status" aria-live="polite" data-state="checking">配信情報を確認中…</span></div><button id="reload-app" type="button">最新版を確認</button></div>
 
 <section id="home" aria-labelledby="home-title">
  <div class="page-intro">
@@ -68,9 +68,9 @@
   <p class="status-explainer">この画面は直近の分析記録を表示します。更新が遅れている場合、候補の有無は確定できません。「候補なし」と「候補状態が未確認」は異なります。</p>
  </article>
  <article class="panel progress-dashboard" aria-labelledby="progress-title">
-  <div class="progress-heading"><div><span class="eyebrow">DEVELOPMENT PROGRESS</span><h3 id="progress-title">SHUN-Xの完成度</h3><p>完成に必要な6項目のうち、確認できた項目の割合です。</p></div></div>
+  <div class="progress-heading"><div><span class="eyebrow">DEVELOPMENT PROGRESS</span><h3 id="progress-title">開発・稼働の確認状況</h3><p>最終監査で証拠を確認できた6項目の割合です。完成度やリアルタイム稼働率ではありません。</p></div></div>
   <div class="progress-visual">
-   <div class="progress-ring-wrap" role="img" aria-label="完成条件6項目の確認済み割合">
+   <div class="progress-ring-wrap" role="img" aria-label="最終監査で確認できた6項目の割合">
     <svg class="progress-ring" viewBox="0 0 120 120" aria-hidden="true">
      <circle class="progress-ring-track" cx="60" cy="60" r="45"></circle>
      <circle id="completion-meter" class="progress-ring-value" cx="60" cy="60" r="45" stroke-dasharray="0 282.743"></circle>
@@ -79,9 +79,9 @@
    </div>
    <div class="progress-meaning"><strong id="progress-status" role="status" aria-live="polite">進捗データを確認中です。</strong><p id="progress-freshness">集計の更新日時を確認しています。</p><div class="progress-legend"><span><i class="legend-done"></i>確認済み</span><span><i class="legend-pending"></i>未確認</span></div></div>
   </div>
-  <div class="progress-breakdown" id="live-progress" aria-label="調査工程別の件数"></div>
-  <div class="progress-next"><span>現在の重点項目</span><strong id="improvement-current">取得中</strong></div>
-  <div class="completion-checklist" id="completion-checklist" aria-label="完成条件一覧"></div>
+  <div class="progress-breakdown" id="live-progress" aria-label="システム機能別の監査結果"></div>
+  <div class="progress-next"><span>次に確認する項目</span><strong id="improvement-current">取得中</strong></div>
+  <div class="completion-checklist" id="completion-checklist" aria-label="システム機能別の監査一覧"></div>
   <button type="button" id="progress-refresh" class="status-refresh">進捗を更新</button>
  </article>
  <article class="budget-card" aria-labelledby="budget-title">

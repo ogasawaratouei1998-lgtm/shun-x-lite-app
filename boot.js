@@ -1,7 +1,7 @@
 // Public app update controller and fail-safe boot. No stored secrets or push registration mutations.
 (function(){
  'use strict';
- const CURRENT_VERSION=33;
+ const CURRENT_VERSION=34;
  function start(){
   const reload=document.getElementById('reload-app');
   const status=document.getElementById('update-status');

@@ -1,20 +1,13 @@
 {
+  "schema": 2,
+  "observed_at": "2026-12-15T00:06:00.000Z",
   "checks": [
     true,
-    false,
-    false,
+    true,
+    true,
     false,
     false,
     false
   ],
-  "counts": {
-    "annual": 4,
-    "buy": 0,
-    "delivery": 0,
-    "research": 4,
-    "valued": 0
-  },
-  "focus": "eps_fcff",
-  "observed_at": "2026-12-09T13:42:49.385Z",
-  "schema": 1
+  "focus": "4時間周期の安定稼働と、iPhone実機での状態・通知確認"
 }
