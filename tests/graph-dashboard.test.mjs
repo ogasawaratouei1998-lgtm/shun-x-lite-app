@@ -25,33 +25,25 @@ test('offline shell excludes the live aggregate, version and private API',async(
  const run=async(url,mode='navigate')=>{let p;handlers.fetch({request:{url,method:'GET',mode},respondWith:x=>p=x});return p?await p:undefined};
  assert.equal(await run(home+'?app=v34'),'cached-shell');assert.deepEqual(lookups,[home]);assert.deepEqual(opened,['shunx-pages-preview-v34']);
  for(const path of ['version.json?check=1','public-progress.json?check=1','api/private','?secret=1'])assert.equal(await run(home+path,'cors'),undefined);
- assert.match(load('sw.js'),/progress\.mjs\?v=33/);assert.match(load('index.html'),/progress\.mjs\?v=33/);assert.match(load('index.html'),/id="live-progress"/);assert.match(load('index.html'),/id="completion-meter"/);assert.match(load('app.js'),/model\.js\?v=31/);
+ assert.match(load('sw.js'),/progress\.mjs\?v=34/);assert.match(load('index.html'),/progress\.mjs\?v=34/);assert.match(load('index.html'),/id="live-progress"/);assert.match(load('index.html'),/id="completion-meter"/);assert.match(load('app.js'),/model\.js\?v=31/);
 });
 
-test('progress refresh retains newer verified session data on rollback or conflicting same timestamp',async()=>{
+test('progress refresh retains last-good audit snapshot on rollback and timestamp conflict',async()=>{
  const ids=['completion-percent','progress-status','progress-freshness','live-progress','completion-checklist','completion-meter','completion-summary','improvement-current','progress-refresh'];
- const make=()=>({dataset:{},children:[],callbacks:{},hidden:false,textContent:'',append(...a){this.children.push(...a)},replaceChildren(){this.children=[]},setAttribute(){},removeAttribute(){},addEventListener(k,f){this.callbacks[k]=f}});
- const elements=Object.fromEntries(ids.map(id=>[id,make()]));
- const d=data();d.observed_at=new Date(Date.now()-1000).toISOString();
- const earlier={...d,observed_at:new Date(Date.parse(d.observed_at)-1000).toISOString(),counts:{...d.counts,research:1,annual:1}};
- const conflict={...d,counts:{...d.counts,research:d.counts.research-1,annual:Math.min(d.counts.annual,d.counts.research-1)}};
- const queue=[d,earlier,conflict,d];
- const doc={getElementById:id=>elements[id],createElement:make,addEventListener(){}};
+ const make=()=>({dataset:{},children:[],callbacks:{},hidden:false,textContent:'',append(...a){this.children.push(...a)},replaceChildren(){this.children=[]},setAttribute(){},addEventListener(k,f){this.callbacks[k]=f}});
+ const elements=Object.fromEntries(ids.map(id=>[id,make()])),d=data();
+ d.observed_at=new Date(Date.now()-1000).toISOString();
+ const earlier={...d,observed_at:new Date(Date.parse(d.observed_at)-1000).toISOString()};
+ const conflict={...d,checks:[false,true,true,false,false,false]};
+ const queue=[d,earlier,conflict,d],doc={getElementById:id=>elements[id],createElement:make,addEventListener(){}};
  mount(doc,{setInterval(){}},async()=>({ok:true,json:async()=>queue.shift()}));
  await new Promise(r=>setImmediate(r));
- assert.equal(elements['progress-status'].dataset.state,'published');
- const number=()=>elements['live-progress'].children[0].children[0].children[1].textContent;
- assert.equal(number(),d.counts.research+'件');
- for(let i=0;i<2;i++){
-  await elements['progress-refresh'].callbacks.click();
-  assert.equal(elements['progress-status'].dataset.state,'fallback');
-  assert.equal(number(),d.counts.research+'件');
-  assert.match(elements['progress-freshness'].textContent,/前回取得値/);
- }
+ assert.equal(elements['progress-status'].dataset.state,'audited');
+ assert.equal(elements['live-progress'].children.length,6);
+ for(let i=0;i<2;i++){await elements['progress-refresh'].callbacks.click();assert.equal(elements['progress-status'].dataset.state,'fallback');assert.match(elements['progress-freshness'].textContent,/前回監査値/);assert.equal(elements['completion-percent'].textContent,'50%');}
  await elements['progress-refresh'].callbacks.click();
- assert.equal(elements['progress-status'].dataset.state,'published');
+ assert.equal(elements['progress-status'].dataset.state,'audited');
 });
-
 test('audit ring shows evidence coverage, not total completion',()=>{
  const h=load('index.html'),s=load('style.css'),p=load('progress.mjs'),d=data();
  assert.match(h,/開発・稼働の確認状況/);assert.match(h,/リアルタイム稼働率ではありません/);

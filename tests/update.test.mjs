@@ -30,7 +30,7 @@ async function screen({server=34,code='',failFetch=false,failWorker=false,hash='
 }
 test('startup checks current version online, no automatic reload or push changes',async()=>{
  const s=await screen();
- assert.equal(s.elements['app-version'].textContent,'アプリ版：v35');
+ assert.equal(s.elements['app-version'].textContent,'アプリ版：v34');
  assert.match(s.elements['update-status'].textContent,/最新版です/);
  assert.equal(s.elements['update-status'].dataset.state,'current');
  assert.equal(s.workerUpdates(),0);assert.deepEqual(s.navigation,[]);
@@ -78,7 +78,7 @@ test('remote push receiver, install scope, CSP and uncached version endpoint are
  assert.match(html,/id="update-status"/);
  assert.match(html,/connect-src 'self' https:\/\/kdvkbkdfnrwvrbugpnaq\.supabase\.co\/functions\/v1\/shunx-push\//);
  assert.match(html,/enrollment\.js\?v=32/);
- assert.match(sw,/shunx-pages-preview-v35/);
+ assert.match(sw,/shunx-pages-preview-v34/);
  assert.doesNotMatch(sw,/SHELL=\[[^\]]*version\.json/);
  assert.match(sw,/web_push===8030/);assert.match(sw,/REMOTE_CONNECTIVITY_TEST/);
  assert.equal(manifest.id,'./');assert.equal(manifest.start_url,'./');assert.equal(manifest.scope,'./');
